@@ -1,0 +1,15 @@
+services:
+  autochart:
+    build: .
+    container_name: yarg-auto-charter
+    restart: unless-stopped
+    init: true
+    ports:
+      - "8790:8790"
+    environment:
+      # names you type to reach it, besides an IP address, e.g. "myserver,myserver.lan"
+      AUTOCHART_HOSTS: "${AUTOCHART_HOSTS:-}"
+    volumes:
+      - ./data:/data
+      # the folder charts are saved to (your YARG songs folder)
+      - "${SONGS_DIR:-./songs}:/songs"

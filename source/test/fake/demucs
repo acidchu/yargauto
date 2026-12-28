@@ -1,0 +1,12 @@
+#!/usr/bin/env python3
+# Stand-in for demucs in tests: copies the input to six "part" files (WAV bytes, .mp3 names), printing tqdm-style progress.
+import sys, os, shutil, time
+a = sys.argv[1:]
+out = a[a.index('-o') + 1]; model = a[a.index('-n') + 1]; inp = a[-1]
+if os.environ.get('FAKE_FAIL'): print('RuntimeError: out of memory', file=sys.stderr); sys.exit(1)
+for p in range(0, 101, 20):
+    sys.stderr.write('\r%3d%%|####| %d/100 [00:01<00:01]' % (p, p)); sys.stderr.flush(); time.sleep(float(os.environ.get('FAKE_SLEEP', '0.1')))
+d = os.path.join(out, model, os.path.splitext(os.path.basename(inp))[0]); os.makedirs(d, exist_ok=True)
+for part in ['drums', 'bass', 'guitar', 'piano', 'vocals', 'other']:
+    shutil.copy(inp, os.path.join(d, part + '.' + ('mp3' if '--mp3' in a else 'wav')))
+print('done')

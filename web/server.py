@@ -11,6 +11,8 @@ network can use it too, after entering the access code; charts are still saved
 by, and on, this PC. The Navidrome password is held in memory, never saved.
 """
 
+import ctypes
+import functools
 import hashlib
 import hmac
 import importlib.util
@@ -32,13 +34,16 @@ import webbrowser
 import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+FROZEN = getattr(sys, "frozen", False)  # running as the packaged .exe
 HERE = os.path.dirname(os.path.abspath(__file__))
-AUTOCHART = os.path.dirname(HERE)
+# HOME holds your files; RESOURCES holds what ships with the program
+AUTOCHART = os.path.dirname(sys.executable) if FROZEN else os.path.dirname(HERE)
+RESOURCES = sys._MEIPASS if FROZEN else HERE
 APP_EXE = os.path.join(AUTOCHART, "desktop-app-1.5.1", "YARG Auto Charter.exe")
 sys.path.insert(0, AUTOCHART)
 sys.path.insert(0, os.path.join(AUTOCHART, "navidrome-downloader"))
 import config  # noqa: E402
-from navidrome_get import Subsonic  # noqa: E402
+from subsonic import Subsonic  # noqa: E402
 
 PORT = int(os.environ.get("AUTOCHART_PORT", "8790"))
 TOKEN = secrets.token_urlsafe(24)
@@ -49,8 +54,12 @@ navidrome = None   # logged-in Subsonic client
 song_cache = {}    # id -> song, from the last searches
 jobs = {}          # id -> Demucs job
 saved_folders = set()
-LAN = "--lan" in sys.argv
-SETTINGS = os.path.join(HERE, "settings.json")
+LAN = "--lan" in sys.argv or (FROZEN and config.load()["phone"].lower() in ("yes", "true", "on", "1"))
+SETTINGS = os.path.join(os.environ.get("AUTOCHART_DATA") or (AUTOCHART if FROZEN else HERE), "settings.json")
+SOURCE = os.path.join(AUTOCHART, "source")  # the app's source; the page is built from it
+# extra names this server may be called by, such as a homelab hostname
+EXTRA_HOSTS = {h.strip().lower() for h in os.environ.get("AUTOCHART_HOSTS", "").split(",") if h.strip()}
+IN_CONTAINER = os.path.exists("/.dockerenv")
 failures = []      # times of recent wrong access codes
 
 
@@ -101,8 +110,39 @@ def session_value():
 
 
 def lan_addresses():
-    found = socket.gethostbyname_ex(socket.gethostname())[2]
-    return [a for a in found if not a.startswith(("127.", "169.254."))]
+    found = set()
+    try:
+        found.update(socket.gethostbyname_ex(socket.gethostname())[2])
+    except OSError:
+        pass
+    try:
+        # Linux often maps its own name to 127.0.1.1, so also ask which address
+        # would be used to reach the network. Connecting UDP sends nothing.
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+            probe.connect(("10.255.255.255", 1))
+            found.add(probe.getsockname()[0])
+    except OSError:
+        pass
+    return sorted(a for a in found if not a.startswith(("127.", "169.254.")))
+
+
+def has_desktop():
+    """False on a server with no screen: nothing to open a browser or dialog on."""
+    return os.name == "nt" or sys.platform == "darwin" or bool(
+        os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))
+
+
+def can_browse():
+    return has_desktop() and (FROZEN or importlib.util.find_spec("tkinter") is not None)
+
+
+def open_folder(path):
+    if os.name == "nt":
+        os.startfile(path)
+        return
+    opener = shutil.which("open" if sys.platform == "darwin" else "xdg-open")
+    if opener and has_desktop():
+        subprocess.Popen([opener, path])
 
 
 def host_allowed(host):
@@ -114,7 +154,7 @@ def host_allowed(host):
     if not LAN:
         return False
     computer = socket.gethostname().lower()
-    if name in (computer, computer + ".local"):
+    if name in (computer, computer + ".local") or name in EXTRA_HOSTS:
         return True
     try:
         ipaddress.ip_address(name.strip("[]"))
@@ -134,14 +174,35 @@ input{background:#1a1724;color:inherit}button{background:#ffd23f;color:#1b1505;f
 
 # --------------------------------------------------------------------- page --
 
-def load_page():
-    with open(APP_EXE, "rb") as f:
+def extract_page(exe):
+    """The Auto Charter screen, cut out of the desktop app's .exe."""
+    with open(exe, "rb") as f:
         data = f.read()
     start = data.find(b'<!doctype html><html lang="en">')
     end = data.find(b"</html>", start)
     if start < 0 or end < 0:
         raise SystemExit("Couldn't find the page inside the Auto Charter .exe.")
-    page = data[start:end + 7].decode("utf-8")
+    return data[start:end + 7].decode("utf-8")
+
+
+def build_page():
+    """Built from source/ when it's there, otherwise cut out of the desktop .exe."""
+    script = os.path.join(SOURCE, "build.py")
+    if not os.path.exists(script):
+        return extract_page(APP_EXE)
+    spec = importlib.util.spec_from_file_location("yac_build", script)
+    build = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(build)
+    jszip = build.read("vendor/jszip.min.js").rstrip("\n")
+    return build.page(build.inline_fonts(), "<script>" + jszip + "</script>")
+
+
+def load_page():
+    if FROZEN:
+        with open(os.path.join(RESOURCES, "page.html"), encoding="utf-8", newline="") as f:
+            page = f.read()
+    else:
+        page = build_page()
 
     # The .exe tells its page it is the desktop app and gives it three native
     # functions. Provide the same ones, backed by this server.
@@ -195,13 +256,52 @@ def save_song(songs_dir, overwrite, data):
 
 def pick_folder(current):
     # Tk has to run on a main thread, so the dialog gets its own process.
-    code = ("import sys, tkinter as tk; from tkinter import filedialog; r = tk.Tk(); r.withdraw(); "
-            "r.attributes('-topmost', True); "
-            "p = filedialog.askdirectory(parent=r, initialdir=sys.argv[1] or None, title='Choose your YARG songs folder'); "
-            "sys.stdout.buffer.write(p.encode('utf-8'))")
-    result = subprocess.run([sys.executable, "-c", code, current], capture_output=True)
+    command = [sys.executable] if FROZEN else [sys.executable, os.path.abspath(__file__)]
+    result = subprocess.run(command + ["--pick-folder", current], capture_output=True)
     path = result.stdout.decode("utf-8").strip()
     return os.path.normpath(path) if path else ""
+
+
+def show_folder_dialog(current):
+    import tkinter
+    from tkinter import filedialog
+
+    root = tkinter.Tk()
+    root.withdraw()
+    root.attributes("-topmost", True)
+    path = filedialog.askdirectory(parent=root, initialdir=current or None,
+                                   title="Choose your YARG songs folder")
+    sys.stdout.buffer.write(path.encode("utf-8"))
+
+
+def outside_programs():
+    """PyInstaller points Windows' DLL search at its own files, and programs we
+    start would inherit that. Undo it before running another Python."""
+    if FROZEN and os.name == "nt":
+        ctypes.windll.kernel32.SetDllDirectoryW(None)
+
+
+@functools.lru_cache(maxsize=None)
+def demucs_python():
+    """A Python that has Demucs, or None. The .exe doesn't carry Demucs, so it
+    looks for the project's .venv and then for Python installed on this PC."""
+    if not FROZEN:
+        return sys.executable if importlib.util.find_spec("demucs") else None
+    outside_programs()
+    venv = os.path.join("python-project", ".venv", "Scripts", "python.exe") if os.name == "nt" \
+        else os.path.join(".venv-linux", "bin", "python")
+    candidates = [[os.path.join(AUTOCHART, venv)], [os.path.join(os.path.dirname(AUTOCHART), venv)],
+                  ["python"], ["py", "-3"]]
+    probe = ("import importlib.util, sys; "
+             "print(sys.executable) if importlib.util.find_spec('demucs') else sys.exit(1)")
+    for command in candidates:
+        try:
+            result = subprocess.run(command + ["-c", probe], capture_output=True, text=True, timeout=30)
+        except (OSError, subprocess.TimeoutExpired):
+            continue
+        if result.returncode == 0:
+            return result.stdout.strip()
+    return None
 
 
 # ------------------------------------------------------------------- Demucs --
@@ -213,8 +313,12 @@ class SplitJob:
         source = os.path.join(self.folder, "input.wav")
         with open(source, "wb") as f:
             f.write(wav)
+        python = demucs_python()
+        if not python:
+            raise RuntimeError("Demucs isn't installed on this computer.")
+        outside_programs()
         self.process = subprocess.Popen(
-            [sys.executable, "-m", "demucs", "-n", SPLIT_MODEL, "--mp3", "--mp3-bitrate", "256",
+            [python, "-m", "demucs", "-n", SPLIT_MODEL, "--mp3", "--mp3-bitrate", "256",
              "-o", self.folder, source],
             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
         )
@@ -322,7 +426,7 @@ class Handler(BaseHTTPRequestHandler):
             if method == "GET" and url.path == "/":
                 return self.reply(200, load_page(), "text/html; charset=utf-8")
             if method == "GET" and url.path == "/navidrome_panel.js":
-                with open(os.path.join(HERE, "navidrome_panel.js"), "rb") as f:
+                with open(os.path.join(RESOURCES, "navidrome_panel.js"), "rb") as f:
                     return self.reply(200, f.read(), "text/javascript; charset=utf-8")
             if not url.path.startswith("/api/"):
                 return self.reply(404, {"error": "not found"})
@@ -339,13 +443,14 @@ class Handler(BaseHTTPRequestHandler):
         data = json.loads(body) if body[:1] == b"{" else {}
 
         if path == "/api/caps":
-            return self.reply(200, {"demucs": importlib.util.find_spec("demucs") is not None})
+            return self.reply(200, {"demucs": demucs_python() is not None})
         if path == "/api/save" and method == "POST":
             return self.reply(*save_song(query.get("dir", ""), query.get("overwrite") == "1", body))
         if path == "/api/info":
             local = self.is_local()
             phone = [f"http://{a}:{self.server.server_port}" for a in lan_addresses()] if LAN and local else []
             return self.reply(200, {"local": local, "lan": LAN, "addresses": phone,
+                                    "browse": local and can_browse(),
                                     "code": access_code() if LAN and local else ""})
         if path == "/api/location":
             if method == "POST":
@@ -358,7 +463,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, {"path": pick_folder(data.get("current", ""))})
         if path == "/api/openfolder":
             if data.get("path") in saved_folders:
-                os.startfile(data["path"])
+                open_folder(data["path"])
             return self.reply(200, {})
 
         if path == "/api/separate":
@@ -412,7 +517,9 @@ class Handler(BaseHTTPRequestHandler):
 
 
 class Server(ThreadingHTTPServer):
-    allow_reuse_address = False  # on Windows, reuse would let two copies share the port
+    # On Windows, reuse would let two copies share the port. Elsewhere it is what
+    # lets the server restart without waiting for old connections to expire.
+    allow_reuse_address = os.name != "nt"
 
 
 def already_running():
@@ -422,12 +529,16 @@ def already_running():
 
 
 def main():
+    if sys.argv[1:2] == ["--pick-folder"]:
+        return show_folder_dialog(sys.argv[2] if len(sys.argv) > 2 else "")
     address = f"http://127.0.0.1:{PORT}/"
     # Windows can let a 0.0.0.0 server start beside a 127.0.0.1 one, so ask first.
     if already_running():
         if LAN:
-            input("It is already running. Close the other window first, then start this again. Press Enter.")
-        else:
+            print("It is already running. Close the other copy first, then start this again.")
+            if os.name == "nt" and sys.stdin and sys.stdin.isatty():
+                input("Press Enter.")
+        elif has_desktop():
             webbrowser.open(address)
         return
     server = Server(("0.0.0.0" if LAN else "127.0.0.1", PORT), Handler)
@@ -436,11 +547,11 @@ def main():
     print(f"YARG Auto Charter is at {address}")
     if LAN:
         print("\nOn your phone (same Wi-Fi), open one of:")
-        for ip in lan_addresses():
+        for ip in ["<this machine's address>"] if IN_CONTAINER else lan_addresses():
             print(f"    http://{ip}:{PORT}")
         print(f"Access code: {access_code()}")
     print("\nClose this window to stop it.")
-    if "--no-browser" not in sys.argv:
+    if "--no-browser" not in sys.argv and has_desktop():
         webbrowser.open(address)
     try:
         server.serve_forever()

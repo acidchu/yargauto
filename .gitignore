@@ -14,3 +14,13 @@ navidrome-downloader/downloads/
 # older builds of the desktop app
 documents-autochart/
 documents-yarg-auto-charter/
+
+# building the .exe
+.venv-build/
+build/
+YARG Auto Charter Web.exe
+
+# Linux and Docker
+.venv-linux/
+data/
+songs/

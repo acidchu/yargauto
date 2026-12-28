@@ -1,0 +1,8 @@
+**
+!config.py
+!web/server.py
+!web/navidrome_panel.js
+!navidrome-downloader/subsonic.py
+!source/build.py
+!source/app
+!source/vendor

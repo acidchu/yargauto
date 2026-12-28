@@ -34,7 +34,7 @@
   place.innerHTML = `
     <h2>Save location</h2>
     <form id="sl-form" class="fields">
-      <div class="field wide"><input id="sl-path" aria-label="Save location" spellcheck="false" autocomplete="off" placeholder="D:\\YARG\\songs or \\\\server\\share\\songs"></div>
+      <div class="field wide"><input id="sl-path" aria-label="Save location" spellcheck="false" autocomplete="off" placeholder="D:\\YARG\\songs or /home/you/songs"></div>
       <div class="field"><button class="btn sm">Use this folder</button></div>
       <div class="field"><button class="btn sm" type="button" id="sl-browse">Browse…</button></div>
     </form>
@@ -60,8 +60,9 @@
   function usePath() {
     // Explorer's "Copy as path" wraps the path in quotes
     const path = el('sl-path').value.trim().replace(/^"(.*)"$/, '$1');
-    if (!/^([A-Za-z]:\\|\\\\[^\\]+\\[^\\]+)/.test(path)) {
-      el('sl-note').textContent = 'Enter a full path, like D:\\YARG\\songs or \\\\server\\share\\songs.';
+    // a Windows drive or network path, or a Linux path
+    if (!/^([A-Za-z]:\\|\\\\[^\\]+\\[^\\]+|\/)/.test(path)) {
+      el('sl-note').textContent = 'Enter a full path, like D:\\YARG\\songs or /home/you/songs.';
       return;
     }
     el('sl-path').value = path;
@@ -79,10 +80,12 @@
     else if (el('sl-path').value) remember(el('sl-path').value);
   });
   call('info').then((info) => {
-    if (!info.local) {
-      // these would open windows on the computer, not on this device
+    if (!info.browse) {
+      // no folder window: it would open on another computer, or there's no screen
       el('sl-browse').hidden = true;
       el('pickDir').hidden = true;
+    }
+    if (!info.local) {
       el('showFolder').style.display = 'none';
       el('sl-note').textContent = 'This is a folder on the computer running Auto Charter.';
     } else if (info.lan) {

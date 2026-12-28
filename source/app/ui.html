@@ -1,0 +1,1529 @@
+<title>YARG Auto Charter</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!-- @FONTS -->
+<style>
+/* Layout: control rail on the left, a stage with the note highway on the right; stacks to one column on phones.
+   Single dark "stage" look by choice; the five fret colours are the only saturated colour on the page. */
+:root {
+  color-scheme: dark;
+  --bg: #121019;
+  --panel: #1a1724;
+  --panel-2: #231f31;
+  --line: #322c45;
+  --fg: #ece8f6;
+  --muted: #9b94b2;
+  --dim: #6c6584;
+  --accent: #ffd23f;
+  --accent-ink: #1b1505;
+  --fret-g: #3fd16b; --fret-r: #ff4d5a; --fret-y: #ffd23f; --fret-b: #3fa9ff; --fret-o: #ff8a2a;
+  --sp: #8fe9ff;
+  --danger: #ff6b6b;
+  --ok: #5fe08a;
+  --display: 'Saira Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif;
+  --body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --r-sm: 6px; --r-md: 10px;
+}
+html, body { min-height: 100%; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 14px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 18px 32px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; max-width: 1400px; margin: 0 auto 16px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.frets { display: inline-flex; gap: 4px; }
+.frets i { width: 11px; height: 11px; border-radius: 50%; display: block; }
+.frets i:nth-child(1) { background: var(--fret-g); } .frets i:nth-child(2) { background: var(--fret-r); }
+.frets i:nth-child(3) { background: var(--fret-y); } .frets i:nth-child(4) { background: var(--fret-b); }
+.frets i:nth-child(5) { background: var(--fret-o); }
+h1 { font-family: var(--display); font-weight: 800; font-size: 30px; letter-spacing: 0.02em; text-transform: uppercase; margin: 0; line-height: 1; }
+.tagline { color: var(--muted); margin: 0; }
+
+.grid { display: grid; grid-template-columns: minmax(290px, 350px) minmax(0, 1fr); gap: 16px; max-width: 1400px; margin: 0 auto; align-items: start; }
+@media (max-width: 880px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+
+.rail { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.box h2 { font-family: var(--display); font-weight: 700; font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.hint { color: var(--dim); font-size: 12.5px; margin: 0; }
+
+.song { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: center; }
+.art { width: 64px; height: 64px; border-radius: var(--r-sm); background: var(--panel-2); overflow: hidden; display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 26px; color: var(--bg); }
+.art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.song-title { font-weight: 700; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.song-sub { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.badge { display: inline-block; font-family: var(--mono); font-size: 11px; padding: 1px 6px; border-radius: 4px; background: var(--panel-2); color: var(--muted); margin-top: 4px; }
+.badge.demo { color: var(--accent); }
+
+.btn { border: 1px solid var(--line); background: var(--panel-2); border-radius: var(--r-sm); padding: 8px 12px; cursor: pointer; font-weight: 600; transition: border-color .15s, background .15s; }
+.btn:hover { border-color: var(--muted); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-family: var(--display); font-size: 17px; letter-spacing: 0.04em; text-transform: uppercase; padding: 11px 14px; }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn.sm { padding: 5px 9px; font-size: 12.5px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.drop-cta { width: 100%; }
+
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.field.wide { grid-column: 1 / -1; }
+.field label { font-size: 12px; color: var(--muted); }
+.field input { background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 7px 9px; min-width: 0; width: 100%; }
+.field input:focus { border-color: var(--muted); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 6px 12px 6px 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; font-weight: 600; color: var(--muted); }
+.chip::before { content: ""; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--dim); }
+.chip[aria-pressed="true"] { color: var(--fg); border-color: var(--muted); background: var(--panel-2); }
+.chip[aria-pressed="true"]::before { background: var(--c, var(--accent)); border-color: var(--c, var(--accent)); }
+
+.tempo { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 10px; align-items: center; }
+.tempo label, .tempo .lbl { color: var(--muted); font-size: 12.5px; }
+.num:disabled { opacity: .55; }
+.sel { background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 6px 8px; color: var(--fg); font: inherit; max-width: 100%; }
+.preset { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.num { background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 6px 8px; width: 84px; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.lock { font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px; }
+.lock::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--lock, var(--dim)); }
+
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.range-labels { display: flex; justify-content: space-between; gap: 8px; color: var(--dim); font-size: 12px; }
+.knob { display: flex; flex-direction: column; gap: 2px; }
+.knob label { font-size: 13px; font-weight: 600; }
+.style-head { display: flex; justify-content: space-between; align-items: center; }
+
+.status { font-size: 13px; color: var(--muted); margin: 0; min-height: 1.4em; }
+.status.err { color: var(--danger); } .status.ok { color: var(--ok); }
+
+/* stage */
+.stage { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.transport { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 12px; }
+.play { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); border: 0; color: var(--accent-ink); cursor: pointer; display: grid; place-items: center; flex: none; }
+.play svg { width: 16px; height: 16px; fill: currentColor; }
+.clock { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; min-width: 96px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; }
+.seg button { border: 0; background: transparent; padding: 6px 10px; cursor: pointer; color: var(--muted); font-weight: 600; font-size: 13px; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--panel-2); color: var(--fg); }
+.seg button:disabled { opacity: .35; cursor: not-allowed; }
+.toggle { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; cursor: pointer; }
+.toggle input { accent-color: var(--accent); }
+.speed { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
+.speed input { width: 90px; }
+.spacer { flex: 1 1 auto; }
+
+.hw-wrap { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; height: clamp(360px, 62vh, 620px); }
+#hw { display: block; width: 100%; height: 100%; }
+.busy { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 78%, transparent); }
+.busy-card { width: min(320px, 80%); display: flex; flex-direction: column; gap: 8px; }
+.busy-label { font-family: var(--display); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-size: 16px; }
+.bar { height: 6px; border-radius: 3px; background: var(--panel-2); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--fret-g), var(--fret-r), var(--fret-y), var(--fret-b), var(--fret-o)); transition: width .15s; }
+.dropping .hw-wrap { border-color: var(--accent); }
+.drop-veil { position: fixed; inset: 0; display: none; place-items: center; background: color-mix(in srgb, var(--bg) 80%, transparent); z-index: 20; font-family: var(--display); font-size: 28px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; border: 3px dashed var(--accent); }
+.dropping .drop-veil { display: grid; }
+
+#ov { display: block; width: 100%; height: 64px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); cursor: pointer; }
+
+.table-wrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { padding: 8px 12px; text-align: right; white-space: nowrap; }
+th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+th { font-family: var(--display); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-size: 13px; border-bottom: 1px solid var(--line); }
+td { font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: 12.5px; border-top: 1px solid color-mix(in srgb, var(--line) 50%, transparent); }
+td:first-child, td:nth-child(2) { font-family: var(--body); font-size: 13px; }
+tbody tr { cursor: pointer; }
+tbody tr:hover td { background: var(--panel-2); }
+tbody tr.viewing td { background: var(--panel-2); }
+tbody tr.viewing td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+tr.off td { color: var(--dim); }
+.tag-off { font-family: var(--body); font-size: 11px; color: var(--dim); margin-left: 6px; }
+.empty { padding: 16px; color: var(--muted); }
+
+.howto { color: var(--muted); font-size: 13px; margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
+.howto code { font-family: var(--mono); font-size: 12px; color: var(--fg); }
+.desk { display: flex; flex-direction: column; gap: 8px; }
+.desk .lbl { color: var(--muted); font-size: 12.5px; }
+.dir-row { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.dir { flex: 1 1 auto; min-width: 0; font-family: var(--mono); font-size: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 6px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dir.unset { color: var(--dim); }
+#showFolder { align-self: flex-start; }
+.pick-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.stems { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); }
+.stem { font-family: var(--mono); font-size: 11px; padding: 1px 6px; border-radius: 4px; background: var(--panel-2); color: var(--fg); }
+.stem.off { color: var(--dim); text-decoration: line-through; }
+.toggles { display: flex; flex-direction: column; gap: 6px; }
+.editbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); padding: 8px 12px; font-size: 12.5px; color: var(--muted); }
+.editbar kbd { font-family: var(--mono); font-size: 11px; padding: 0 4px; border: 1px solid var(--line); border-radius: 3px; color: var(--fg); background: var(--panel-2); }
+.editbar .count { color: var(--accent); font-weight: 600; }
+#hw.editing { cursor: crosshair; }
+@media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+</style>
+
+<header class="top">
+  <div class="brand"><span class="frets" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><h1>YARG Auto Charter</h1></div>
+  <p class="tagline">Drop in a song and get a playable chart for guitar, bass or drums.</p>
+</header>
+
+<div class="drop-veil" aria-hidden="true">Drop the song to chart it</div>
+
+<main class="grid">
+  <aside class="rail">
+    <section class="box" aria-label="Song">
+      <div class="song">
+        <div class="art" id="art">?</div>
+        <div style="min-width:0">
+          <div class="song-title" id="songTitle">Loading demo…</div>
+          <div class="song-sub" id="songSub">&nbsp;</div>
+          <span class="badge" id="songBadge">—</span>
+        </div>
+      </div>
+      <div class="pick-row">
+        <button class="btn drop-cta" id="pick">Choose a song…</button>
+        <button class="btn drop-cta" id="pickFolder" title="A folder with separate parts such as song.ogg, guitar.ogg, bass.ogg and drums.ogg">Choose a folder…</button>
+      </div>
+      <input type="file" id="file" accept="audio/*,.mp3,.ogg,.opus,.wav,.flac,.m4a,.ini,.png,.jpg" multiple hidden>
+      <input type="file" id="folder" webkitdirectory multiple hidden>
+      <div class="stems" id="stemInfo" hidden></div>
+      <label class="toggle" id="useStemsRow" hidden><input type="checkbox" id="useStems" checked> Chart each instrument from its own part</label>
+      <div class="split" id="splitRow" hidden>
+        <div class="row"><button class="btn sm" id="splitBtn">Split into parts</button><button class="btn sm" id="splitStop" hidden>Stop</button></div>
+        <p class="hint" id="splitHint"></p>
+      </div>
+      <p class="hint">One file (MP3, OGG, WAV, FLAC, M4A), or a song folder with separate parts (guitar, bass, drums) for more accurate bass and drum charts. You can also drop files or a folder on the page. Nothing is uploaded; the song is processed in your browser.</p>
+    </section>
+
+    <section class="box" aria-labelledby="h-details">
+      <h2 id="h-details">Song details</h2>
+      <div class="fields">
+        <div class="field wide"><label for="f-title">Title</label><input id="f-title" autocomplete="off"></div>
+        <div class="field wide"><label for="f-artist">Artist</label><input id="f-artist" autocomplete="off"></div>
+        <div class="field"><label for="f-album">Album</label><input id="f-album" autocomplete="off"></div>
+        <div class="field"><label for="f-year">Year</label><input id="f-year" inputmode="numeric" autocomplete="off"></div>
+        <div class="field"><label for="f-genre">Genre</label><input id="f-genre" autocomplete="off"></div>
+        <div class="field"><label for="f-track">Track #</label><input id="f-track" inputmode="numeric" autocomplete="off"></div>
+        <div class="field wide"><label for="f-charter">Charter</label><input id="f-charter" autocomplete="off"></div>
+      </div>
+      <p class="hint" id="tagHint" hidden></p>
+    </section>
+
+    <section class="box" aria-labelledby="h-inst">
+      <h2 id="h-inst">Instruments</h2>
+      <div class="chips" id="instChips">
+        <button class="chip" data-inst="guitar" style="--c:var(--fret-y)" aria-pressed="true">Guitar</button>
+        <button class="chip" data-inst="bass" style="--c:var(--fret-b)" aria-pressed="false">Bass</button>
+        <button class="chip" data-inst="drums" style="--c:var(--fret-r)" aria-pressed="false">Drums</button>
+      </div>
+      <h2>Difficulties</h2>
+      <div class="chips" id="diffChips">
+        <button class="chip" data-diff="0" style="--c:var(--fret-g)" aria-pressed="true">Easy</button>
+        <button class="chip" data-diff="1" style="--c:var(--fret-y)" aria-pressed="true">Medium</button>
+        <button class="chip" data-diff="2" style="--c:var(--fret-o)" aria-pressed="true">Hard</button>
+        <button class="chip" data-diff="3" style="--c:var(--fret-r)" aria-pressed="true">Expert</button>
+      </div>
+    </section>
+
+    <section class="box" aria-labelledby="h-timing">
+      <h2 id="h-timing">Timing</h2>
+      <div class="tempo">
+        <span class="lbl" id="modeLbl">Mode</span>
+        <div class="seg" id="tempoMode" role="group" aria-labelledby="modeLbl">
+          <button data-mode="auto" aria-pressed="true">Auto</button><button data-mode="steady" aria-pressed="false">Steady</button><button data-mode="changing" aria-pressed="false">Changes</button>
+        </div>
+        <span></span><p class="hint" id="modeHint">Checks whether one tempo or a tempo that follows the band fits the song better, and uses that.</p>
+        <label for="bpm">Tempo</label>
+        <div class="row">
+          <input class="num" id="bpm" type="number" step="0.01" min="40" max="300" aria-label="Tempo in BPM">
+          <button class="btn sm" id="half" title="Halve the tempo">÷2</button>
+          <button class="btn sm" id="dbl" title="Double the tempo">×2</button>
+          <button class="btn sm" id="autoBpm">Auto</button>
+        </div>
+        <span></span><span class="lock" id="lock">—</span>
+        <label for="nudge">Offset</label>
+        <div class="row">
+          <button class="btn sm" id="nudgeMinus" aria-label="Notes 10 ms earlier">−10</button>
+          <input class="num" id="nudge" type="number" step="1" value="0" aria-label="Offset in milliseconds">
+          <button class="btn sm" id="nudgePlus" aria-label="Notes 10 ms later">+10</button>
+          <span class="hint">ms</span>
+        </div>
+      </div>
+      <div class="tempo">
+        <span class="lbl" id="bpbLbl">Beats per bar</span>
+        <div class="seg" id="bpb" role="group" aria-labelledby="bpbLbl">
+          <button data-b="0" aria-pressed="true">Auto</button><button data-b="3" aria-pressed="false">3</button><button data-b="4" aria-pressed="false">4</button><button data-b="5" aria-pressed="false">5</button><button data-b="6" aria-pressed="false">6</button><button data-b="7" aria-pressed="false">7</button>
+        </div>
+        <span></span><p class="hint" id="bpbHint">Auto tells 3-beat bars (waltz, 3/4, 6/8 felt in 2) from 4-beat bars. Pick a number if it gets it wrong.</p>
+      </div>
+      <p class="hint">If notes feel early or late, nudge the offset. If the chart feels twice as busy or half as busy as the song, try ÷2 or ×2.</p>
+    </section>
+
+    <section class="box" aria-labelledby="h-style">
+      <div class="style-head"><h2 id="h-style">Style</h2><button class="btn sm" id="styleReset">Reset</button></div>
+      <div class="preset">
+        <label for="preset">Genre preset</label>
+        <select class="sel" id="preset"><option value="auto">Auto (from the genre tag)</option><option value="none">None, set it myself</option></select>
+      </div>
+      <p class="hint" id="presetHint">Sets density, chords, sustains, the lower difficulties, taps and opens the way charts in that genre usually are.</p>
+      <div class="knob">
+        <label for="density">Note density</label>
+        <input type="range" id="density" min="0" max="100" value="50">
+        <div class="range-labels"><span>Sparse</span><span>Busy</span></div>
+      </div>
+      <div class="knob">
+        <label for="repetition">Repeat patterns</label>
+        <input type="range" id="repetition" min="0" max="100" value="85">
+        <div class="range-labels"><span>Chart every bar fresh</span><span>Same part, same pattern</span></div>
+      </div>
+      <div class="knob">
+        <label for="movement">Hand movement</label>
+        <input type="range" id="movement" min="0" max="100" value="50">
+        <div class="range-labels"><span>Calm, 3 frets</span><span>Wide, big jumps</span></div>
+      </div>
+      <div class="knob">
+        <label for="chords">Chords</label>
+        <input type="range" id="chords" min="0" max="100" value="50">
+        <div class="range-labels"><span>None</span><span>Lots</span></div>
+      </div>
+      <div class="knob">
+        <label for="sustains">Sustains</label>
+        <input type="range" id="sustains" min="0" max="100" value="50">
+        <div class="range-labels"><span>None</span><span>Lots</span></div>
+      </div>
+      <div class="knob">
+        <label for="lowerDiffs">Easy, Medium and Hard</label>
+        <input type="range" id="lowerDiffs" min="0" max="100" value="50">
+        <div class="range-labels"><span>Fewer notes</span><span>More notes</span></div>
+      </div>
+      <div class="toggles">
+        <label class="toggle"><input type="checkbox" id="opens"> Open notes on bass (low root notes)</label>
+        <label class="toggle"><input type="checkbox" id="taps"> Tap notes on fast guitar runs (Expert)</label>
+      </div>
+      <div class="row"><button class="btn" id="shuffle">Shuffle fret patterns</button><span class="hint" id="seedLbl"></span></div>
+      <div class="row"><button class="btn sm" id="shuffleSec">Shuffle this section only</button><span class="hint" id="secLbl">Uses the section at the playhead.</span></div>
+      <p class="hint" id="planInfo"></p>
+    </section>
+
+    <section class="box">
+      <div class="desk" id="desk" hidden>
+        <span class="lbl">YARG songs folder</span>
+        <div class="dir-row"><code class="dir" id="songsDir">Not chosen yet</code><button class="btn sm" id="pickDir">Change…</button></div>
+        <button class="btn primary" id="saveYarg" disabled>Save to YARG songs folder</button>
+      </div>
+      <button class="btn primary" id="export" disabled>Download song folder (.zip)</button>
+      <p class="status" id="status" role="status"></p>
+      <button class="btn sm" id="showFolder" hidden>Show in folder</button>
+      <ol class="howto" id="howtoWeb">
+        <li>Unzip into your YARG songs folder.</li>
+        <li>In YARG, open Settings and scan for songs.</li>
+        <li>Open <code>notes.chart</code> in Moonscraper to fine-tune.</li>
+      </ol>
+      <ol class="howto" id="howtoDesk" hidden>
+        <li>Pick the folder YARG scans for songs (once).</li>
+        <li>Save, then in YARG open Settings and scan for songs.</li>
+        <li>Open <code>notes.chart</code> in Moonscraper to fine-tune.</li>
+      </ol>
+    </section>
+  </aside>
+
+  <section class="stage" aria-label="Chart preview">
+    <div class="transport">
+      <button class="play" id="play" aria-label="Play"><svg viewBox="0 0 16 16" id="playIcon"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+      <span class="clock" id="clock">0:00 / 0:00</span>
+      <div class="seg" id="viewInst" role="group" aria-label="Preview instrument">
+        <button data-inst="guitar">Guitar</button><button data-inst="bass">Bass</button><button data-inst="drums">Drums</button>
+      </div>
+      <div class="seg" id="viewDiff" role="group" aria-label="Preview difficulty">
+        <button data-diff="0">Easy</button><button data-diff="1">Med</button><button data-diff="2">Hard</button><button data-diff="3">Expert</button>
+      </div>
+      <span class="spacer"></span>
+      <label class="toggle"><input type="checkbox" id="ticks"> Note clicks</label>
+      <label class="speed">Speed <input type="range" id="speed" min="0.8" max="3" step="0.1" value="1.8" aria-label="Highway speed"></label>
+    </div>
+    <div class="hw-wrap">
+      <canvas id="hw" aria-label="Note highway preview"></canvas>
+      <div class="busy" id="busy" hidden><div class="busy-card"><div class="busy-label" id="busyLabel">Working</div><div class="bar"><i id="busyBar"></i></div><div class="hint" id="busyHint"></div></div></div>
+    </div>
+    <div class="editbar" id="editBar">
+      <span><b>Edit:</b> pause, click a note to select it, or click an empty lane to add one.</span>
+      <span><kbd>1</kbd>–<kbd>5</kbd> frets/pads · <kbd>O</kbd> open · <kbd>T</kbd> tap · <kbd>C</kbd> cymbal · <kbd>S</kbd> sustain · <kbd>Del</kbd> remove · <kbd>↑</kbd><kbd>↓</kbd> next/prev · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo</span>
+      <span class="spacer"></span>
+      <span class="count" id="editCount"></span>
+      <button class="btn sm" id="undoEdit" disabled>Undo</button>
+      <button class="btn sm" id="clearEdits" disabled>Clear edits</button>
+    </div>
+    <canvas id="ov" aria-label="Song overview. Click to jump to a point in the song."></canvas>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Instrument</th><th>Difficulty</th><th>Notes</th><th>Avg NPS</th><th>Peak NPS</th><th>Chords</th><th>Sustains</th><th>Star power</th></tr></thead>
+      <tbody id="stats"></tbody>
+    </table></div>
+  </section>
+</main>
+
+<!-- @JSZIP -->
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  const C = window.Charter;
+  const $ = (id) => document.getElementById(id);
+  const RES = C.RES;
+  const LANE_COLORS = ['#3fd16b', '#ff4d5a', '#ffd23f', '#3fa9ff', '#ff8a2a'];
+  const DRUM_COLORS = ['#ff4d5a', '#ffd23f', '#3fa9ff', '#3fd16b'];
+  const INST_LABEL = { guitar: 'Guitar', bass: 'Bass', drums: 'Drums' };
+
+  const st = {
+    info: null, buf: null, F: null, T: null, autoT: null, song: null,
+    opts: { instruments: { guitar: true, bass: false, drums: false }, diffs: [true, true, true, true], density: 50, repetition: 85, movement: 50, chords: 50, sustains: 50, lowerDiffs: 50, seed: 0, nudgeMs: 0, tempoMode: 'auto', tempoScale: 1, varBeats: null, opens: false, taps: false, hopoFewer: false, drumBusy: 0, beatsPerBar: 0, clusterSeeds: {} }, preset: 'auto', presetUsed: null,
+    view: { inst: 'guitar', diff: 1 }, speed: 1.8, ticks: false, busy: false,
+    stemF: {}, useStems: true, edits: {}, undo: [], sel: null,
+  };
+
+  /* ---------- preferences (per viewer, optional) ---------- */
+  const PREF = 'yac.prefs.v1';
+  const STYLE_KEYS = ['density', 'repetition', 'movement', 'chords', 'sustains', 'lowerDiffs'];
+  const STYLE_DEFAULTS = { density: 50, repetition: 85, movement: 50, chords: 50, sustains: 50, lowerDiffs: 50 };
+  function loadPrefs() {
+    try {
+      const p = JSON.parse(localStorage.getItem(PREF) || 'null');
+      if (!p) return;
+      if (p.instruments) st.opts.instruments = { ...st.opts.instruments, ...p.instruments };
+      if (Array.isArray(p.diffs) && p.diffs.length === 4) st.opts.diffs = p.diffs.map(Boolean);
+      for (const k of STYLE_KEYS) if (typeof p[k] === 'number') st.opts[k] = p[k];
+      if (typeof p.speed === 'number') st.speed = p.speed;
+      if (typeof p.ticks === 'boolean') st.ticks = p.ticks;
+      if (typeof p.charter === 'string') st.charter = p.charter;
+      if (['auto', 'steady', 'changing'].includes(p.tempoMode)) st.opts.tempoMode = p.tempoMode;
+      if (typeof p.opens === 'boolean') st.opts.opens = p.opens;
+      if (typeof p.taps === 'boolean') st.opts.taps = p.taps;
+      if (typeof p.useStems === 'boolean') st.useStems = p.useStems;
+      if (typeof p.preset === 'string' && (p.preset === 'auto' || p.preset === 'none' || C.GENRES[p.preset])) st.preset = p.preset;
+    } catch (e) {}
+  }
+  function savePrefs() {
+    try {
+      localStorage.setItem(PREF, JSON.stringify({ instruments: st.opts.instruments, diffs: st.opts.diffs, ...Object.fromEntries(STYLE_KEYS.map((k) => [k, st.opts[k]])), speed: st.speed, ticks: st.ticks, charter: $('f-charter').value, tempoMode: st.opts.tempoMode, opens: st.opts.opens, taps: st.opts.taps, useStems: st.useStems, preset: st.preset }));
+    } catch (e) {}
+  }
+
+  /* ---------- downloads capability (looked up early, used on click) ---------- */
+  let downloadsP = null;
+  function getDownloads() {
+    if (!downloadsP) downloadsP = (window.claude && typeof window.claude.use === 'function') ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
+    return downloadsP;
+  }
+  setTimeout(getDownloads, 0);
+
+  /* ---------- busy overlay ---------- */
+  function busy(label, frac, hint) {
+    st.busy = true;
+    $('busy').hidden = false; $('busyLabel').textContent = label; $('busyBar').style.width = Math.round((frac || 0) * 100) + '%';
+    $('busyHint').textContent = hint || '';
+  }
+  function done() { st.busy = false; $('busy').hidden = true; }
+  function status(msg, kind) { const el = $('status'); el.textContent = msg || ''; el.className = 'status' + (kind ? ' ' + kind : ''); }
+
+  /* ---------- audio playback ---------- */
+  let ctx = null, master = null, src = null, startAt = 0, offset = 0, playing = false, schedUntil = 0, clickBuf = null;
+  function ensureCtx() {
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
+      clickBuf = ctx.createBuffer(1, Math.round(ctx.sampleRate * 0.03), ctx.sampleRate);
+      const d = clickBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.004)) * 0.8;
+    }
+    return ctx;
+  }
+  const latency = () => (ctx ? (ctx.outputLatency || 0) + (ctx.baseLatency || 0) : 0);
+  function pos() { return playing ? ctx.currentTime - startAt - latency() : offset; }
+  function play() {
+    if (!st.buf || st.busy) return;
+    ensureCtx(); ctx.resume();
+    if (offset >= st.buf.duration - 0.05) offset = 0;
+    const s = ctx.createBufferSource(); s.buffer = st.buf; s.connect(master);
+    s.start(0, Math.max(0, offset));
+    startAt = ctx.currentTime - offset; src = s; playing = true; schedUntil = offset;
+    s.onended = () => { if (src === s && playing) { playing = false; offset = 0; setPlayIcon(); } };
+    setPlayIcon();
+  }
+  function pause() {
+    if (!playing) return;
+    offset = Math.max(0, ctx.currentTime - startAt);
+    playing = false; try { src.stop(); } catch (e) {} src = null; setPlayIcon();
+  }
+  function stopAll() { pause(); offset = 0; }
+  function seek(t) {
+    const was = playing; if (was) pause();
+    offset = Math.max(0, Math.min(st.buf ? st.buf.duration : 0, t));
+    if (was) play();
+  }
+  function setPlayIcon() {
+    $('playIcon').innerHTML = playing ? '<path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/>' : '<path d="M4 2.5v11l9-5.5z"/>';
+    $('play').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+  }
+  function scheduleClicks() {
+    if (!playing || !st.ticks || !viewNotes.length) return;
+    const now = ctx.currentTime - startAt;
+    const horizon = now + 0.2;
+    let i = lowerBound(viewTimes, schedUntil);
+    for (; i < viewTimes.length && viewTimes[i] < horizon; i++) {
+      const when = startAt + viewTimes[i];
+      if (when < ctx.currentTime) continue;
+      const s = ctx.createBufferSource(); s.buffer = clickBuf; s.connect(master); s.start(when);
+    }
+    schedUntil = horizon;
+  }
+  setInterval(scheduleClicks, 40);
+
+  /* ---------- view track ---------- */
+  let viewNotes = [], viewTimes = [], viewSp = [];
+  function lowerBound(a, x) { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] < x) lo = m + 1; else hi = m; } return lo; }
+  function refreshView() {
+    const song = st.song;
+    viewNotes = []; viewTimes = []; viewSp = [];
+    if (song && song.tracks[st.view.inst]) {
+      const tr = song.tracks[st.view.inst];
+      viewNotes = tr.notes[st.view.diff];
+      viewSp = tr.sp[st.view.diff];
+      viewTimes = viewNotes.map((n) => song.tm.tOf(n.tick));
+    }
+    schedUntil = pos();
+    document.querySelectorAll('#viewInst button').forEach((b) => {
+      const on = !!(song && song.tracks[b.dataset.inst]);
+      b.disabled = !on; b.setAttribute('aria-pressed', String(b.dataset.inst === st.view.inst && on));
+    });
+    document.querySelectorAll('#viewDiff button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.diff === st.view.diff)));
+    document.querySelectorAll('#stats tr').forEach((tr) => tr.classList.toggle('viewing', tr.dataset.inst === st.view.inst && +tr.dataset.diff === st.view.diff));
+    drawOverview();
+  }
+
+  /* ---------- generation ---------- */
+  let regenTimer = 0;
+  function regenSoon() { clearTimeout(regenTimer); regenTimer = setTimeout(regen, 120); }
+  function regen() {
+    if (!st.F || !st.T) return;
+    const anyInst = Object.values(st.opts.instruments).some(Boolean);
+    st.song = anyInst ? C.generate(st.F, st.T, Object.assign({}, st.opts, { stems: st.useStems ? st.stemF : {} })) : null;
+    if (st.song) applyEdits();
+    if (st.song && !st.song.tracks[st.view.inst]) st.view.inst = Object.keys(st.song.tracks)[0];
+    if (!st.opts.diffs[st.view.diff]) { const d = [3, 2, 1, 0].find((x) => st.opts.diffs[x]); if (d !== undefined) st.view.diff = d; }
+    renderStats(); refreshView(); renderTempo(); renderPlan(); renderMeter();
+    const anyDiff = st.opts.diffs.some(Boolean);
+    $('export').disabled = !st.song || !anyDiff;
+    $('saveYarg').disabled = !st.song || !anyDiff;
+    if (!anyInst) status('Pick at least one instrument.', 'err');
+    else if (!anyDiff) status('Pick at least one difficulty.', 'err');
+    else if ($('status').classList.contains('err')) status('');
+  }
+  /* ---------- hand edits ----------
+     Edits are kept per instrument/difficulty as tick -> note (or null for a removed note) and laid back over
+     every regenerated chart, so changing a style setting keeps them. A timing change clears them, because
+     the ticks would no longer line up with the music. */
+  const ekey = (inst, diff) => inst + '|' + diff;
+  const cloneNote = (n) => (n ? { tick: n.tick, frets: n.frets.slice(), cym: n.cym ? n.cym.slice() : undefined, len: n.len || 0, tap: !!n.tap } : null);
+  function editCount() { let c = 0; for (const m of Object.values(st.edits)) c += m.size; return c; }
+  function applyEditsTo(inst, diff) {
+    const m = st.edits[ekey(inst, diff)], tr = st.song && st.song.tracks[inst];
+    if (!m || !tr) return;
+    const byTick = new Map(tr.notes[diff].map((n) => [n.tick, n]));
+    for (const [tick, n] of m) { if (n) byTick.set(tick, cloneNote(n)); else byTick.delete(tick); }
+    const arr = Array.from(byTick.values()).sort((a, b) => a.tick - b.tick);
+    if (inst !== 'drums') C.markHopos(arr);
+    tr.notes[diff] = arr;
+  }
+  function applyEdits() { for (const k of Object.keys(st.edits)) { const [inst, d] = k.split('|'); applyEditsTo(inst, +d); } }
+  function renderEditBar() {
+    const c = editCount();
+    $('editCount').textContent = c ? `${c} edit${c === 1 ? '' : 's'}` : '';
+    $('undoEdit').disabled = !st.undo.length; $('clearEdits').disabled = !c;
+  }
+  function clearEdits(reason) {
+    const had = editCount();
+    st.edits = {}; st.undo = []; st.sel = null; renderEditBar();
+    if (had && reason) status(reason);
+  }
+  function setNote(tick, note) {
+    const { inst, diff } = st.view, k = ekey(inst, diff);
+    const tr = st.song && st.song.tracks[inst]; if (!tr) return;
+    if (!st.edits[k]) st.edits[k] = new Map();
+    const cur = tr.notes[diff].find((n) => n.tick === tick) || null;
+    st.undo.push({ k, tick, prevEdit: st.edits[k].has(tick) ? st.edits[k].get(tick) : undefined, prevNote: cloneNote(cur) });
+    if (st.undo.length > 200) st.undo.shift();
+    st.edits[k].set(tick, note ? cloneNote(Object.assign({ tick }, note)) : null);
+    applyEditsTo(inst, diff);
+    afterEdit();
+  }
+  function undoEdit() {
+    const u = st.undo.pop(); if (!u || !st.song) return;
+    const [inst, d] = u.k.split('|'), tr = st.song.tracks[inst];
+    const m = st.edits[u.k];
+    if (u.prevEdit === undefined) m.delete(u.tick); else m.set(u.tick, u.prevEdit);
+    if (tr) {
+      const byTick = new Map(tr.notes[+d].map((n) => [n.tick, n]));
+      if (u.prevNote) byTick.set(u.tick, cloneNote(u.prevNote)); else byTick.delete(u.tick);
+      tr.notes[+d] = Array.from(byTick.values()).sort((a, b) => a.tick - b.tick);
+      if (inst !== 'drums') C.markHopos(tr.notes[+d]);
+    }
+    st.sel = u.prevNote ? { inst, diff: +d, tick: u.tick } : null;
+    afterEdit();
+  }
+  function afterEdit() { renderStats(); refreshView(); renderEditBar(); }
+  const selNote = () => (st.sel && st.sel.inst === st.view.inst && st.sel.diff === st.view.diff ? viewNotes.find((n) => n.tick === st.sel.tick) || null : null);
+  function editKey(e) {
+    if (!st.song || playing) return false;
+    if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ') { undoEdit(); return true; }
+    const n = selNote();
+    if (e.code === 'ArrowUp' || e.code === 'ArrowDown') {
+      if (!viewNotes.length) return false;
+      let i = n ? viewNotes.indexOf(n) : lowerBound(viewTimes, pos());
+      i = Math.max(0, Math.min(viewNotes.length - 1, i + (e.code === 'ArrowUp' ? 1 : -1) * (n ? 1 : 0)));
+      st.sel = { inst: st.view.inst, diff: st.view.diff, tick: viewNotes[i].tick };
+      const t = viewTimes[i]; if (t < pos() || t > pos() + st.speed * 0.8) seek(t - st.speed * 0.25);
+      return true;
+    }
+    if (!n) return false;
+    const drums = st.view.inst === 'drums';
+    const m = /^Digit([1-5])$/.exec(e.code);
+    if (m) {
+      const f = +m[1] - 1, lim = drums ? 4 : C.DIFFS[st.view.diff].K - 1;
+      if (f > lim) return true;
+      let frets = n.frets.filter((x) => x >= 0);
+      frets = frets.includes(f) ? frets.filter((x) => x !== f) : frets.concat(f).sort((a, b) => a - b);
+      if (!frets.length) { setNote(n.tick, null); st.sel = null; return true; }
+      const cym = drums ? (n.cym || []).filter((c) => frets.includes(c - 64)).concat(f >= 2 && !n.frets.includes(f) ? [64 + f] : []) : undefined;
+      setNote(n.tick, { frets, cym, len: n.len, tap: n.tap });
+      return true;
+    }
+    if (e.code === 'Delete' || e.code === 'Backspace') { setNote(n.tick, null); st.sel = null; return true; }
+    if (e.code === 'KeyO' && !drums) { setNote(n.tick, { frets: n.frets[0] === -1 ? [0] : [-1], len: n.len, tap: false }); return true; }
+    if (e.code === 'KeyT' && !drums) { setNote(n.tick, { frets: n.frets, len: n.len, tap: !n.tap }); return true; }
+    if (e.code === 'KeyC' && drums) {
+      const pads = n.frets.filter((p) => p >= 2); if (!pads.length) return true;
+      const allCym = pads.every((p) => (n.cym || []).includes(64 + p));
+      setNote(n.tick, { frets: n.frets, cym: allCym ? [] : pads.map((p) => 64 + p) }); return true;
+    }
+    if (e.code === 'KeyS' && !drums) {
+      const i = viewNotes.indexOf(n), next = i + 1 < viewNotes.length ? viewNotes[i + 1].tick : n.tick + RES * 4;
+      const len = n.len ? 0 : Math.max(0, Math.min(RES * 2, next - n.tick - 48));
+      setNote(n.tick, { frets: n.frets, len, tap: n.tap }); return true;
+    }
+    return false;
+  }
+  function renderPlan() {
+    const el = $('planInfo'), p = st.song && st.song.plan;
+    if (!p) { el.textContent = ''; return; }
+    el.textContent = st.opts.repetition <= 0
+      ? 'Repeats are off: every phrase gets its own pattern.'
+      : `Split into ${p.phrases} phrases of ${p.L} bar${p.L > 1 ? 's' : ''}; ${p.repeated} part${p.repeated === 1 ? '' : 's'} repeat${p.repeated === 1 ? 's' : ''} and get${p.repeated === 1 ? 's' : ''} the same pattern each time.`;
+  }
+  function renderStats() {
+    const tb = $('stats'); tb.innerHTML = '';
+    if (!st.song) { tb.innerHTML = '<tr><td colspan="8" class="empty">Pick an instrument to see its chart.</td></tr>'; return; }
+    for (const inst of ['guitar', 'bass', 'drums']) {
+      const tr = st.song.tracks[inst]; if (!tr) continue;
+      for (const D of C.DIFFS) {
+        const s = C.trackStats(tr.notes[D.id], tr.sp[D.id], st.song.tm);
+        const row = document.createElement('tr');
+        row.dataset.inst = inst; row.dataset.diff = D.id;
+        if (!st.opts.diffs[D.id]) row.classList.add('off');
+        const c = (v) => { const td = document.createElement('td'); td.textContent = v; return td; };
+        row.append(c(INST_LABEL[inst]));
+        const dtd = c(D.name);
+        if (!st.opts.diffs[D.id]) { const sp = document.createElement('span'); sp.className = 'tag-off'; sp.textContent = 'not exported'; dtd.append(sp); }
+        row.append(dtd, c(s.notes), c(s.nps.toFixed(2)), c(s.peak.toFixed(1)), c(s.chords), c(s.sus), c(s.sp));
+        row.addEventListener('click', () => { st.view = { inst, diff: D.id }; refreshView(); });
+        tb.append(row);
+      }
+    }
+  }
+  const MODE_HINT = {
+    auto: 'Checks whether one tempo or a tempo that follows the band fits the song better, and uses that.',
+    steady: 'One tempo for the whole song. Best for studio and electronic tracks.',
+    changing: 'Follows the beat as the song speeds up, slows down or jumps. Use it for live recordings and songs with tempo changes.',
+  };
+  const effectiveMode = () => (st.song ? st.song.tempoMode : st.opts.tempoMode === 'changing' ? 'changing' : 'steady');
+  function renderTempo() {
+    const mode = st.opts.tempoMode, eff = effectiveMode();
+    document.querySelectorAll('#tempoMode button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+    $('modeHint').textContent = MODE_HINT[mode];
+    $('bpm').disabled = eff === 'changing';
+    if (!st.T) return;
+    const el = $('lock');
+    const prefix = mode === 'auto' ? (eff === 'changing' ? 'Auto picked tempo changes. ' : 'Auto picked steady. ') : '';
+    let label, col;
+    if (eff === 'changing') {
+      const ti = st.song && st.song.tempoMode === 'changing' ? st.song.tempoInfo : null;
+      if (!ti) { label = 'Following the beat…'; col = 'var(--dim)'; }
+      else {
+        const lo = Math.round(ti.min), hi = Math.round(ti.max);
+        label = lo === hi ? `Steady at ${lo} BPM, no tempo changes found` : `Tempo ${lo}–${hi} BPM, ${ti.changes} change${ti.changes === 1 ? '' : 's'}`;
+        if (st.opts.tempoScale !== 1) label += ` (×${st.opts.tempoScale})`;
+        col = 'var(--fret-b)';
+        if (document.activeElement !== $('bpm')) {
+          const tps = st.song.tm.tempos.filter((e) => e.tick >= RES);
+          const span = st.song.tm.tOf(st.song.tm.endTick) - st.song.tm.tOf(RES);
+          const beats = (st.song.tm.endTick - RES) / RES;
+          $('bpm').value = tps.length ? String(Math.round((60 * beats / span) * 10) / 10) : '';
+        }
+      }
+    } else {
+      if (document.activeElement !== $('bpm')) $('bpm').value = (+st.T.bpm.toFixed(2)).toString();
+      const c = st.T.confidence;
+      if (c > 2.2) { label = 'Strong beat lock'; col = 'var(--ok)'; }
+      else if (c > 1.5) { label = 'Decent beat lock'; col = 'var(--fret-y)'; }
+      else { label = mode === 'auto' ? 'Weak beat lock' : 'Weak beat lock. The tempo may change in this song; try Auto or Changes.'; col = 'var(--danger)'; }
+      if (st.autoT && st.T !== st.autoT) label += ' (manual)';
+    }
+    el.textContent = prefix + label;
+    el.style.setProperty('--lock', col);
+  }
+  function tempoText() {
+    if (st.song && st.song.tempoMode === 'changing') {
+      const ti = st.song.tempoInfo, lo = Math.round(ti.min), hi = Math.round(ti.max);
+      return lo === hi ? `${lo} BPM` : `${lo}–${hi} BPM`;
+    }
+    return st.T ? (+st.T.bpm.toFixed(2)) + ' BPM' : '';
+  }
+  async function ensureVarBeats() {
+    if (st.opts.tempoMode === 'steady' || st.opts.varBeats || !st.F) return;
+    const wasBusy = st.busy;
+    busy('Following the beat', 0, 'Tracking tempo changes');
+    st.opts.varBeats = await C.trackTempoChanges(st.F, st.autoT, (p) => busy('Following the beat', p, 'Tracking tempo changes'));
+    if (!wasBusy) done();
+  }
+  /* ---------- loading ---------- */
+  function guessFromName(name) {
+    const base = name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').trim();
+    const m = base.match(/^(.+?)\s+-\s+(.+)$/);
+    return m ? { artist: m[1].trim(), title: m[2].trim() } : { artist: '', title: base };
+  }
+  function fmtTime(s) { s = Math.max(0, s); const m = Math.floor(s / 60), r = Math.floor(s % 60); return `${m}:${String(r).padStart(2, '0')}`; }
+  function setSongCard() {
+    const i = st.info;
+    $('songTitle').textContent = $('f-title').value || 'Untitled';
+    $('songSub').textContent = ($('f-artist').value || 'Unknown artist') + (st.buf ? ' · ' + fmtTime(st.buf.duration) : '');
+    const b = $('songBadge');
+    b.textContent = i.isDemo ? 'Demo loop, made in your browser' : (i.ext || 'audio').toUpperCase() + ' · ' + tempoText();
+    b.classList.toggle('demo', !!i.isDemo);
+    const art = $('art');
+    art.innerHTML = '';
+    if (i.artUrl) { const img = document.createElement('img'); img.src = i.artUrl; img.alt = ''; art.append(img); art.style.background = ''; }
+    else {
+      const t = ($('f-title').value || '?').trim();
+      art.textContent = t.charAt(0).toUpperCase();
+      art.style.background = 'linear-gradient(135deg, #3fd16b, #ffd23f 45%, #ff8a2a)';
+    }
+  }
+  function fillForm(meta) {
+    $('f-title').value = meta.title || ''; $('f-artist').value = meta.artist || ''; $('f-album').value = meta.album || '';
+    $('f-year').value = meta.year || ''; $('f-genre').value = meta.genre || ''; $('f-track').value = meta.track || '';
+    $('f-charter').value = meta.charter || st.charter || 'YARG Auto Charter';
+  }
+  const TAG_LABEL = { title: 'title', artist: 'artist', album: 'album', year: 'year', genre: 'genre', track: 'track number', art: 'cover art' };
+  function renderTagHint(info) {
+    const el = $('tagHint');
+    if (!info || info.isDemo) { el.hidden = true; return; }
+    const found = info.tagsFound || [];
+    if (!found.length) el.textContent = info.multi ? "No song.ini or tags found, so the title and artist are guessed from the folder name. Check them before saving." : "This file has no tags, so the title and artist are guessed from its file name. Check them before saving.";
+    else {
+      const names = found.map((k) => TAG_LABEL[k]);
+      const list = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0];
+      const missing = ['title', 'artist'].filter((k) => !found.includes(k));
+      el.textContent = `Filled in from the ${info.fromIni ? "folder's song.ini and tags" : "file's tags"}: ${list}.` + (missing.length ? ` No ${missing.join(' or ')} tag, so that was guessed from the file name.` : '');
+    }
+    el.hidden = false;
+  }
+  async function loadFile(file, others) {
+    if (st.busy) { status('Still working on the current song. Try again in a moment.'); return; }
+    stopAll(); status('');
+    try {
+      busy('Reading file', 0.02, file.name);
+      const bytes = await file.arrayBuffer();
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      const tags = C.parseTags(bytes, ext);
+      const g = guessFromName(file.name);
+      busy('Decoding audio', 0.05, file.name);
+      const oc = new OfflineAudioContext(2, 1, 44100);
+      const buf = await new Promise((res, rej) => { const p = oc.decodeAudioData(bytes.slice(0), res, rej); if (p && p.then) p.then(res, rej); });
+      let artUrl = null;
+      if (tags.art) artUrl = URL.createObjectURL(new Blob([tags.art.bytes], { type: tags.art.mime }));
+      if (st.info && st.info.artUrl) URL.revokeObjectURL(st.info.artUrl);
+      await processBuffer(buf, {
+        isDemo: false, bytes, ext, fileName: file.name, art: tags.art || null, artUrl, tagsFound: tags.found, stemInfo: null,
+        meta: { title: tags.title || g.title, artist: tags.artist || g.artist || 'Unknown Artist', album: tags.album || '', year: tags.year || '', genre: tags.genre || '', track: tags.track || '' },
+      });
+      status('Chart ready. Press play to check it, then download.', 'ok');
+    } catch (e) {
+      console.error(e); done();
+      status("That file couldn't be read as audio. Try an MP3, OGG, WAV or FLAC file.", 'err');
+    }
+  }
+  /* ---------- several files: a song folder with separate parts ---------- */
+  const AUDIO_EXT = ['mp3', 'ogg', 'opus', 'wav', 'flac', 'm4a', 'aac', 'webm'];
+  const KEEP_EXT = ['mp3', 'ogg', 'opus', 'wav'];
+  function partRole(name) {
+    const b = name.toLowerCase().replace(/\.[^.]+$/, '');
+    if (/^drums?(_\d)?$/.test(b)) return 'drums';
+    if (['guitar', 'bass', 'rhythm', 'song', 'keys', 'vocals', 'vocals_1', 'vocals_2', 'crowd', 'preview'].includes(b)) return b.replace(/_\d$/, '');
+    return 'other';
+  }
+  function parseIni(text) {
+    const o = {};
+    for (const line of text.split(/\r?\n/)) { const m = /^\s*([^=;#\[]+?)\s*=\s*(.*)$/.exec(line); if (m) o[m[1].toLowerCase()] = m[2].trim(); }
+    return o;
+  }
+  async function decode(bytes) {
+    const oc = new OfflineAudioContext(2, 1, 44100);
+    return new Promise((res, rej) => { const p = oc.decodeAudioData(bytes.slice(0), res, rej); if (p && p.then) p.then(res, rej); });
+  }
+  // sum several decoded buffers into one, at a given rate and channel count
+  async function mixBuffers(bufs, sr, ch) {
+    const len = Math.max(1, Math.ceil(Math.max(...bufs.map((b) => b.duration)) * sr));
+    const oc = new OfflineAudioContext(ch, len, sr);
+    for (const b of bufs) { const s = oc.createBufferSource(); s.buffer = b; s.connect(oc.destination); s.start(); }
+    return oc.startRendering();
+  }
+  const rmsDb = (a) => { let q = 0; for (let i = 0; i < a.length; i += 4) q += a[i] * a[i]; return 10 * Math.log10(q / Math.max(1, a.length / 4) + 1e-12); };
+  async function loadFiles(list, keep) {
+    const files = Array.from(list || []);
+    const audio = files.filter((f) => AUDIO_EXT.includes((f.name.split('.').pop() || '').toLowerCase()) && partRole(f.name) !== 'preview');
+    if (!audio.length) { status('No audio files found there. Pick an MP3, OGG, WAV, FLAC or M4A file, or a song folder.', 'err'); return; }
+    if (audio.length === 1) return loadFile(audio[0], files);
+    if (st.busy) { status('Still working on the current song. Try again in a moment.'); return; }
+    stopAll(); status('');
+    try {
+      const parts = [];
+      for (let k = 0; k < audio.length; k++) {
+        const f = audio[k];
+        busy('Reading parts', 0.02 + 0.08 * (k / audio.length), f.name);
+        const bytes = await f.arrayBuffer();
+        parts.push({ name: f.name, ext: (f.name.split('.').pop() || '').toLowerCase(), role: partRole(f.name), bytes, buf: await decode(bytes) });
+      }
+      const playParts = parts.filter((p) => p.role !== 'crowd');
+      busy('Mixing parts', 0.1, `${playParts.length} parts`);
+      const buf = await mixBuffers(playParts.map((p) => p.buf), 44100, 2);
+      // which part feeds which instrument: rhythm.* is the bass in most Rock Band style folders unless a bass part exists
+      const has = (r) => parts.some((p) => p.role === r);
+      const groups = { guitar: parts.filter((p) => p.role === 'guitar'), bass: parts.filter((p) => p.role === 'bass'), drums: parts.filter((p) => p.role === 'drums') };
+      if (!groups.bass.length && has('rhythm') && has('guitar')) groups.bass = parts.filter((p) => p.role === 'rhythm');
+      const sr = 22050;
+      const mono = await mixBuffers(playParts.map((p) => p.buf), sr, 1);
+      const mixDb = rmsDb(mono.getChannelData(0));
+      const stemPcm = {}, stemInfo = {};
+      for (const [inst, ps] of Object.entries(groups)) {
+        if (!ps.length) continue;
+        const r = await mixBuffers(ps.map((p) => p.buf), sr, 1);
+        const y = r.getChannelData(0), db = rmsDb(y) - mixDb;
+        stemInfo[inst] = { files: ps.map((p) => p.name), silent: db < -30 };
+        if (db >= -30) stemPcm[inst] = y;
+      }
+      // tags: song.ini in the folder first, then the tags of the main audio file
+      const iniFile = files.find((f) => f.name.toLowerCase() === 'song.ini');
+      const ini = iniFile ? parseIni(await iniFile.text()) : {};
+      const main = parts.find((p) => p.role === 'song') || parts.find((p) => p.role === 'guitar') || parts[0];
+      const tags = C.parseTags(main.bytes, main.ext);
+      const artFile = files.find((f) => /^album\.(png|jpe?g)$/i.test(f.name));
+      let art = tags.art || null;
+      if (artFile) art = { mime: /png$/i.test(artFile.name) ? 'image/png' : 'image/jpeg', bytes: new Uint8Array(await artFile.arrayBuffer()) };
+      if (keep && keep.art) art = keep.art;
+      const artUrl = art ? URL.createObjectURL(new Blob([art.bytes], { type: art.mime })) : null;
+      if (st.info && st.info.artUrl) URL.revokeObjectURL(st.info.artUrl);
+      const folderGuess = guessFromName((files[0].webkitRelativePath || '').split('/')[0] || main.name);
+      const meta = keep ? { ...keep.meta } : {
+        title: ini.name || tags.title || folderGuess.title, artist: ini.artist || tags.artist || folderGuess.artist || 'Unknown Artist',
+        album: ini.album || tags.album || '', year: ini.year || tags.year || '', genre: ini.genre || tags.genre || '', track: ini.album_track || ini.track || tags.track || '',
+      };
+      const found = (tags.found || []).slice(); if (iniFile) for (const k of ['title', 'artist', 'album', 'year', 'genre']) if (ini[k === 'title' ? 'name' : k] && !found.includes(k)) found.push(k);
+      await processBuffer(buf, {
+        isDemo: false, multi: true, parts: parts.map(({ name, ext, role, bytes }) => ({ name, ext, role, bytes })), ext: 'multi', fileName: `${parts.length} parts`,
+        art, artUrl, tagsFound: keep ? keep.tagsFound : found, fromIni: keep ? keep.fromIni : !!iniFile, stemInfo, meta, split: !!keep,
+      }, stemPcm);
+      status(Object.keys(stemPcm).length ? 'Chart ready, using the separate parts. Press play to check it, then save.' : 'Chart ready. Press play to check it, then save.', 'ok');
+    } catch (e) {
+      console.error(e); done();
+      status("Those files couldn't be read as audio. Try OGG, OPUS, MP3 or WAV parts.", 'err');
+    }
+  }
+  function renderStems() {
+    const el = $('stemInfo'), si = st.info && st.info.stemInfo;
+    $('useStemsRow').hidden = !si || !Object.values(si).some((x) => !x.silent);
+    if (!si || !Object.keys(si).length) { el.hidden = true; el.textContent = ''; return; }
+    el.innerHTML = '<span>Parts found:</span>';
+    for (const [inst, x] of Object.entries(si)) {
+      const sp = document.createElement('span'); sp.className = 'stem' + (x.silent || !st.useStems ? ' off' : '');
+      sp.textContent = INST_LABEL[inst] + (x.silent ? ' (silent)' : ''); sp.title = x.files.join(', ');
+      el.append(sp);
+    }
+    el.hidden = false;
+    $('useStems').checked = st.useStems;
+  }
+  async function processBuffer(buf, info, stemPcm) {
+    busy('Mixing down', 0.1, info.fileName || '');
+    const sr = 22050;
+    const oc = new OfflineAudioContext(1, Math.max(1, Math.ceil(buf.duration * sr)), sr);
+    const s = oc.createBufferSource(); s.buffer = buf; s.connect(oc.destination); s.start();
+    const rendered = await oc.startRendering();
+    const stemKeys = Object.keys(stemPcm || {});
+    const share = 1 / (1 + stemKeys.length);
+    const F = await C.analyze(rendered.getChannelData(0), sr, (p) => busy('Listening for notes', 0.12 + 0.78 * share * p, info.fileName || ''));
+    const stemF = {};
+    for (let k = 0; k < stemKeys.length; k++) {
+      const inst = stemKeys[k];
+      stemF[inst] = await C.analyze(stemPcm[inst], sr, (p) => busy('Listening to the ' + INST_LABEL[inst].toLowerCase() + ' part', 0.12 + 0.78 * share * (k + 1 + p), info.fileName || ''));
+    }
+    st.stemF = stemF;
+    clearEdits(); st.opts.clusterSeeds = {};
+    busy('Finding the beat', 0.93, ''); await new Promise((r) => setTimeout(r, 0));
+    const T = C.detectTempo(F);
+    st.buf = buf; st.F = F; st.T = T; st.autoT = T; st.info = info;
+    st.opts.nudgeMs = 0; $('nudge').value = 0; st.opts.tempoScale = 1; st.opts.varBeats = null;
+    st.opts.seed = 0; syncChips();
+    await ensureVarBeats();
+    fillForm(info.meta); renderTagHint(info); renderStems(); renderSplit();
+    st.opts.beatsPerBar = 0; applyPreset(true);
+    offset = 0;
+    regen(); setSongCard(); done();
+  }
+
+  /* ---------- demo loop synthesised in the browser ---------- */
+  async function makeDemo() {
+    const sr = 44100, bpm = 128, beat = 60 / bpm, bars = 12, lead = 0.4;
+    const dur = lead + bars * 4 * beat + 2;
+    const oc = new OfflineAudioContext(2, Math.ceil(dur * sr), sr);
+    const out = oc.createGain(); out.gain.value = 0.55; out.connect(oc.destination);
+    const noise = oc.createBuffer(1, sr, sr); const nd = noise.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    const env = (gn, t, a, peak, d) => { gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(peak, t + a); gn.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
+    const kick = (t) => { const o = oc.createOscillator(), gn = oc.createGain(); o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.14); env(gn, t, 0.003, 1, 0.3); o.connect(gn).connect(out); o.start(t); o.stop(t + 0.4); };
+    const snare = (t) => { const n = oc.createBufferSource(); n.buffer = noise; const f = oc.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2200; f.Q.value = 0.6; const gn = oc.createGain(); env(gn, t, 0.002, 0.7, 0.18); n.connect(f).connect(gn).connect(out); n.start(t); n.stop(t + 0.25); const o = oc.createOscillator(), g2 = oc.createGain(); o.type = 'triangle'; o.frequency.value = 190; env(g2, t, 0.002, 0.4, 0.08); o.connect(g2).connect(out); o.start(t); o.stop(t + 0.12); };
+    const hat = (t, v) => { const n = oc.createBufferSource(); n.buffer = noise; const f = oc.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 8000; const gn = oc.createGain(); env(gn, t, 0.001, v, 0.045); n.connect(f).connect(gn).connect(out); n.start(t); n.stop(t + 0.08); };
+    const tone = (t, midi, len, type, cut, peak) => { const o = oc.createOscillator(), f = oc.createBiquadFilter(), gn = oc.createGain(); o.type = type; o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12); f.type = 'lowpass'; f.frequency.value = cut; gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(peak, t + 0.008); gn.gain.setValueAtTime(peak, t + len * 0.6); gn.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(f).connect(gn).connect(out); o.start(t); o.stop(t + len + 0.02); };
+    const roots = [45, 41, 48, 43]; // A F C G
+    const chords = [[57, 60, 64], [53, 57, 60], [60, 64, 67], [55, 59, 62]];
+    const riffs = [[0, 1, 2, 1, 0, 2, 3, 2], [0, 2, 1, 2, 3, 2, 1, 0], [2, 3, 4, 3, 2, 1, 0, 1], [0, 0, 2, 2, 3, 3, 4, 2]];
+    for (let bar = 0; bar < bars; bar++) {
+      const t0 = lead + bar * 4 * beat, ch = bar % 4, full = bar >= 2, last = bar === bars - 1;
+      for (let e = 0; e < 8; e++) {
+        const t = t0 + e * beat / 2;
+        hat(t, e % 2 ? 0.12 : 0.22);
+        if (full) {
+          if (e === 0 || e === 4 || (e === 5 && bar % 2)) kick(t);
+          if (e === 2 || e === 6) snare(t);
+          tone(t, roots[ch], beat / 2 * 0.9, 'sawtooth', 500, 0.32);
+        }
+        const tones = chords[ch].concat(chords[ch].map((m) => m + 12));
+        const r = riffs[(bar >> 1) % 4][e];
+        if (!last || e < 1) tone(t, tones[r] + 12, e === 7 ? beat * 0.9 : beat / 2 * 0.85, 'square', 2600, bar < 2 ? 0.07 : 0.1);
+      }
+      if (last) tone(t0, chords[ch][0] + 12, beat * 4, 'square', 2600, 0.1);
+    }
+    const buf = await oc.startRendering();
+    await processBuffer(buf, { isDemo: true, ext: 'wav', fileName: 'Demo loop', stemInfo: null, meta: { title: 'Demo Loop', artist: 'YARG Auto Charter', album: '', year: String(new Date().getFullYear()), genre: 'Electronic' } });
+  }
+
+  /* ---------- export ---------- */
+  const safeName = (s) => (s || 'Song').replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 90) || 'Song';
+  async function buildZip() {
+    const meta = { title: $('f-title').value.trim() || 'Untitled', artist: $('f-artist').value.trim() || 'Unknown Artist', album: $('f-album').value.trim(), year: $('f-year').value.trim(), genre: $('f-genre').value.trim(), track: $('f-track').value.replace(/\D+/g, ''), charter: $('f-charter').value.trim() || 'YARG Auto Charter' };
+    const keep = KEEP_EXT;
+    let audioFiles = [];
+    if (st.info.multi && st.info.parts.every((p) => keep.includes(p.ext))) {
+      // keep every part under its own name so YARG can play (and mute) the instruments separately
+      audioFiles = st.info.parts.map((p) => [p.name.toLowerCase(), p.bytes]);
+    } else if (!st.info.isDemo && !st.info.multi && keep.includes(st.info.ext)) audioFiles = [['song.' + st.info.ext, st.info.bytes]];
+    else audioFiles = [['song.wav', C.encodeWav(st.buf)]];
+    meta.audioName = (audioFiles.find(([n]) => /^song\./.test(n)) || audioFiles[0])[0];
+    if (audioFiles.length > 1) {
+      const find = (re) => (audioFiles.find(([n]) => re.test(n)) || [])[0];
+      meta.streams = { MusicStream: find(/^song\./), GuitarStream: find(/^guitar\./), BassStream: find(/^bass\./) || find(/^rhythm\./), DrumStream: find(/^drums(_1)?\./), Drum2Stream: find(/^drums_2\./), Drum3Stream: find(/^drums_3\./), Drum4Stream: find(/^drums_4\./), VocalStream: find(/^vocals\./), KeysStream: find(/^keys\./), CrowdStream: find(/^crowd\./) };
+    }
+    const folderName = safeName(`${meta.artist} - ${meta.title}`);
+    const zip = new JSZip();
+    const dir = zip.folder(folderName);
+    dir.file('notes.chart', C.writeChart(st.song, meta, st.opts));
+    dir.file('song.ini', C.writeIni(st.song, meta, st.opts));
+    for (const [n, data] of audioFiles) dir.file(n, data);
+    if (st.info.art) dir.file(st.info.art.mime === 'image/png' ? 'album.png' : 'album.jpg', st.info.art.bytes);
+    const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
+    return { blob, folderName };
+  }
+  function canExport() {
+    if (!st.song) { status('Load a song first.', 'err'); return false; }
+    if (typeof JSZip === 'undefined') { status("The zip library didn't load. Check your internet connection and reload.", 'err'); return false; }
+    return true;
+  }
+  async function exportZip() {
+    if (!canExport()) return;
+    const btn = $('export'); btn.disabled = true; $('showFolder').hidden = true;
+    try {
+      status('Packing files…');
+      const { blob, folderName } = await buildZip();
+      const filename = folderName + '.zip';
+      const dl = await getDownloads();
+      if (dl) {
+        try {
+          await dl.save({ filename, data: blob });
+          status('Saved. Unzip it into your YARG songs folder and rescan.', 'ok');
+        } catch (e) {
+          if (e && e.code === 'declined') status('Download cancelled.');
+          else if (e && e.code === 'rate_limited') status('A save prompt is already open. Finish it, then try again.', 'err');
+          else if (e && e.code === 'too_large') status('That file is too large to save here.', 'err');
+          else status("The download couldn't start here. Try again in a moment.", 'err');
+        }
+      } else {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = filename; document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+        status(DESK ? 'Zip saved to your Downloads folder.' : 'Download started. Unzip it into your YARG songs folder and rescan.', 'ok');
+      }
+      savePrefs();
+    } catch (e) {
+      console.error(e); status("Couldn't build the zip: " + (e && e.message ? e.message : 'unknown error'), 'err');
+    } finally { btn.disabled = !st.song; }
+  }
+
+  /* ---------- desktop app: save straight into the YARG songs folder ---------- */
+  const DESK = window.__YAC__ && window.__YAC__.desktop ? window.__YAC__ : null;
+  const DIR_KEY = 'yac.songsDir';
+  let songsDir = '';
+  let lastSaved = '';
+  function renderDir() {
+    const el = $('songsDir');
+    el.textContent = !songsDir ? 'Not chosen yet' : songsDir.length > 38 ? '…' + songsDir.slice(-37) : songsDir;
+    el.title = songsDir || '';
+    el.classList.toggle('unset', !songsDir);
+    $('saveYarg').textContent = songsDir ? 'Save to YARG songs folder' : 'Choose songs folder and save';
+  }
+  async function pickDir() {
+    if (typeof window.yacPickFolder !== 'function') return '';
+    const p = await window.yacPickFolder(songsDir || '');
+    if (p) { songsDir = p; try { localStorage.setItem(DIR_KEY, p); } catch (e) {} renderDir(); }
+    return p;
+  }
+  async function saveToYarg() {
+    if (!canExport()) return;
+    const btn = $('saveYarg'); btn.disabled = true; $('showFolder').hidden = true;
+    try {
+      if (!songsDir && !(await pickDir())) { status('Choose the folder YARG scans for songs to save there.'); return; }
+      status('Saving…');
+      const { blob, folderName } = await buildZip();
+      const post = (overwrite) => fetch('/api/save?dir=' + encodeURIComponent(songsDir) + '&overwrite=' + (overwrite ? 1 : 0), {
+        method: 'POST', headers: { 'X-YAC-Token': DESK.token, 'Content-Type': 'application/zip' }, body: blob,
+      });
+      let r = await post(false), j = await r.json().catch(() => ({}));
+      if (r.status === 409) {
+        if (!window.confirm(`"${folderName}" is already in your songs folder.\n\nReplace it with this chart? Any edits you made to it will be lost.`)) {
+          status('Not saved. The song already in your folder was left as it was.');
+          return;
+        }
+        r = await post(true); j = await r.json().catch(() => ({}));
+      }
+      if (!r.ok) { status("Couldn't save: " + (j.error || 'unknown error'), 'err'); return; }
+      lastSaved = j.path;
+      status(`Saved "${folderName}". In YARG, scan for songs to play it.`, 'ok');
+      $('showFolder').hidden = false;
+      savePrefs();
+    } catch (e) {
+      console.error(e); status("Couldn't save: " + (e && e.message ? e.message : 'unknown error'), 'err');
+    } finally { btn.disabled = !st.song; }
+  }
+  /* ---------- splitting one file into parts (desktop app + Demucs) ----------
+     Demucs is a free separation model. When it's installed, the desktop app can run it on the loaded song
+     and the parts come back as if a song folder with guitar, bass, drums, vocals, keys and the rest had been
+     loaded: each instrument is charted from its own part and the parts are saved with the chart. */
+  let caps = null, splitJob = null;
+  const deskApi = (path, init = {}) => fetch(path, { ...init, headers: { 'X-YAC-Token': DESK.token, ...(init.headers || {}) } });
+  const SPLIT_NAME = { guitar: 'guitar', bass: 'bass', drums: 'drums', vocals: 'vocals', piano: 'keys', other: 'song' };
+  function renderSplit() {
+    const row = $('splitRow');
+    if (!DESK || !caps || !st.info || st.info.isDemo || (st.info.multi && !st.info.split)) { row.hidden = true; return; }
+    row.hidden = false;
+    const running = !!splitJob;
+    $('splitBtn').hidden = running || !!st.info.split; $('splitStop').hidden = !running;
+    $('splitBtn').disabled = !caps.demucs;
+    $('splitHint').textContent = st.info.split ? 'Split with Demucs. The parts are saved with the chart, so you can turn each one up or down in YARG.'
+      : caps.demucs ? 'Runs Demucs on this song to pull out guitar, bass, drums, keys and vocals, then charts each from its own part. Takes a few minutes; the first run also downloads the model.'
+      : 'To split a song into parts here, install Demucs (Python, then “pip install demucs”) and restart the app. Without it, load a song folder that already has separate parts.';
+  }
+  async function splitSong() {
+    if (!st.buf || splitJob || st.busy) return;
+    const keep = { meta: { title: $('f-title').value.trim(), artist: $('f-artist').value.trim(), album: $('f-album').value.trim(), year: $('f-year').value.trim(), genre: $('f-genre').value.trim(), track: $('f-track').value.trim() }, art: st.info.art, tagsFound: st.info.tagsFound, fromIni: st.info.fromIni };
+    stopAll();
+    splitJob = { id: null, stop: false }; renderSplit();
+    const job = splitJob;
+    try {
+      busy('Splitting into parts', 0.01, 'Starting Demucs');
+      const r = await deskApi('/api/separate', { method: 'POST', headers: { 'Content-Type': 'audio/wav' }, body: new Blob([C.encodeWav(st.buf)]) });
+      let j = await r.json();
+      if (!r.ok) throw new Error(j.error || 'Demucs could not start');
+      job.id = j.id;
+      const t0 = Date.now();
+      while (!j.done) {
+        await new Promise((res) => setTimeout(res, 700));
+        if (job.stop) { await deskApi('/api/separate?id=' + job.id, { method: 'DELETE' }); throw new Error('stopped'); }
+        j = await (await deskApi('/api/separate?id=' + job.id)).json();
+        const mins = Math.floor((Date.now() - t0) / 60000), secs = Math.floor((Date.now() - t0) / 1000) % 60;
+        busy('Splitting into parts', 0.01 + 0.95 * (j.progress || 0), `Demucs · ${Math.round(100 * (j.progress || 0))}% · ${mins}:${String(secs).padStart(2, '0')}`);
+      }
+      if (j.error) throw new Error(j.error);
+      const zr = await deskApi('/api/separate?id=' + job.id + '&get=zip');
+      if (!zr.ok) throw new Error('the parts could not be fetched');
+      const zip = await JSZip.loadAsync(await zr.arrayBuffer());
+      const files = [];
+      for (const f of Object.values(zip.files)) {
+        if (f.dir) continue;
+        const base = f.name.split('/').pop().replace(/\.[^.]+$/, '').toLowerCase(), ext = f.name.split('.').pop().toLowerCase();
+        if (!SPLIT_NAME[base]) continue;
+        files.push(new File([await f.async('arraybuffer')], SPLIT_NAME[base] + '.' + ext));
+      }
+      if (!files.length) throw new Error('Demucs wrote no parts');
+      done(); splitJob = null;
+      await loadFiles(files, keep);
+      if (st.info && st.info.split) status('Split into parts. Each instrument is now charted from its own part.', 'ok');
+    } catch (e) {
+      done(); splitJob = null;
+      if (String(e.message) === 'stopped') status('Stopped splitting. The chart from the full mix is unchanged.');
+      else status("Couldn't split the song: " + e.message, 'err');
+    }
+    renderSplit();
+  }
+  async function initDesktop() {
+    if (!DESK) return;
+    $('splitBtn').addEventListener('click', splitSong);
+    $('splitStop').addEventListener('click', () => { if (splitJob) splitJob.stop = true; });
+    deskApi('/api/caps').then((r) => r.json()).then((c) => { caps = c; renderSplit(); }).catch(() => {});
+    $('desk').hidden = false; $('howtoDesk').hidden = false; $('howtoWeb').hidden = true;
+    const ex = $('export'); ex.classList.remove('primary'); ex.textContent = 'Save as .zip instead';
+    try { songsDir = localStorage.getItem(DIR_KEY) || ''; } catch (e) {}
+    if (!songsDir && typeof window.yacDefaultSongsDir === 'function') {
+      try { songsDir = (await window.yacDefaultSongsDir()) || ''; } catch (e) {}
+    }
+    renderDir();
+    $('pickDir').addEventListener('click', () => pickDir().catch((e) => status("Couldn't open the folder picker: " + e, 'err')));
+    $('saveYarg').addEventListener('click', saveToYarg);
+    $('showFolder').addEventListener('click', () => { if (lastSaved && window.yacOpenFolder) window.yacOpenFolder(lastSaved).catch(() => {}); });
+  }
+
+  /* ---------- highway drawing ---------- */
+  const hw = $('hw'), hg = hw.getContext('2d');
+  const ov = $('ov'), og = ov.getContext('2d');
+  let dpr = 1;
+  function fit(cv) {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    const r = cv.getBoundingClientRect();
+    const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  }
+  let hwGeo = null;
+  function hwPick(ev) {
+    if (!hwGeo || !st.song || playing) return;
+    const r = hw.getBoundingClientRect();
+    const x = (ev.clientX - r.left) * dpr, y = (ev.clientY - r.top) * dpr;
+    const { strikeY, topY, bw, cx, now, win, lanesN } = hwGeo;
+    if (y > strikeY + 20 * dpr || y < topY) return;
+    const d = Math.max(0, Math.min(0.999, (strikeY - y) / (strikeY - topY)));
+    const z = d / (1.7 - 0.7 * d), t = now + z * win;
+    const s = 1 - 0.5 * d, u = (x - cx) / (bw * s) + 0.5;
+    if (u < 0 || u > 1) return;
+    const lane = Math.min(lanesN - 1, Math.floor(u * lanesN));
+    const drums = st.view.inst === 'drums';
+    // nearest note in time (within ~14 px)
+    const tm = st.song.tm, pxPerSec = (strikeY - topY) / win;
+    let best = null, bd = 14 * dpr / Math.max(1, pxPerSec) + 0.02;
+    const i0 = lowerBound(viewTimes, t - 0.3);
+    for (let i = i0; i < viewTimes.length && viewTimes[i] < t + 0.3; i++) { const dt = Math.abs(viewTimes[i] - t); if (dt < bd) { bd = dt; best = viewNotes[i]; } }
+    const fretOf = drums ? lane + 1 : lane;
+    if (best && (best.frets.includes(fretOf) || best.frets[0] === -1 || ev.altKey)) { st.sel = { inst: st.view.inst, diff: st.view.diff, tick: best.tick }; return; }
+    const g = [192, 96, 96, 48][st.view.diff];
+    const tick = Math.max(RES, Math.round(tm.tickOf(t) / g) * g);
+    if (!drums && lane > C.DIFFS[st.view.diff].K - 1) return;
+    const ex = viewNotes.find((n) => n.tick === tick);
+    let note;
+    if (ex) {
+      if (ex.frets.includes(fretOf)) { st.sel = { inst: st.view.inst, diff: st.view.diff, tick }; return; }
+      const frets = ex.frets.filter((f) => f >= 0).concat(fretOf).sort((a, b) => a - b);
+      note = { frets, cym: drums ? (ex.cym || []).concat(fretOf >= 2 ? [64 + fretOf] : []) : undefined, len: ex.len, tap: ex.tap };
+    } else note = { frets: [fretOf], cym: drums && fretOf >= 2 ? [64 + fretOf] : undefined, len: 0 };
+    setNote(tick, note);
+    st.sel = { inst: st.view.inst, diff: st.view.diff, tick };
+  }
+  function inSp(tk) { for (const s of viewSp) if (tk >= s.tick && tk < s.tick + s.len) return true; return false; }
+
+  function drawHighway() {
+    fit(hw);
+    const W = hw.width, H = hw.height, g = hg;
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = '#1a1724'; g.fillRect(0, 0, W, H);
+    const song = st.song;
+    const isDrums = st.view.inst === 'drums';
+    const lanesN = isDrums ? 4 : 5;
+    const strikeY = H * 0.86, topY = H * 0.03;
+    const bw = Math.min(W * 0.9, 480 * dpr), cx = W / 2;
+    const now = pos();
+    const win = st.speed;
+    const depth = (z) => (z * 1.7) / (1 + 0.7 * z);
+    const yOf = (t) => strikeY - (strikeY - topY) * depth((t - now) / win);
+    const sc = (y) => 1 - 0.5 * ((strikeY - y) / (strikeY - topY));
+    const xOf = (u, y) => cx + (u - 0.5) * bw * sc(y);
+    hwGeo = { strikeY, topY, bw, cx, now, win, lanesN };
+    // highway surface
+    g.beginPath();
+    g.moveTo(xOf(0, topY), topY); g.lineTo(xOf(1, topY), topY);
+    g.lineTo(xOf(1, H) + 0, H); g.lineTo(xOf(0, H), H); g.closePath();
+    const grad = g.createLinearGradient(0, topY, 0, H);
+    grad.addColorStop(0, 'rgba(35,31,49,0)'); grad.addColorStop(0.25, '#231f31'); grad.addColorStop(1, '#2a2540');
+    g.fillStyle = grad; g.fill();
+    // lane dividers
+    g.lineWidth = 1 * dpr;
+    for (let l = 0; l <= lanesN; l++) {
+      const u = l / lanesN;
+      g.strokeStyle = l === 0 || l === lanesN ? 'rgba(155,148,178,0.45)' : 'rgba(155,148,178,0.14)';
+      g.beginPath(); g.moveTo(xOf(u, topY), topY); g.lineTo(xOf(u, H), H); g.stroke();
+    }
+    if (song) {
+      const tm = song.tm;
+      // beat and measure lines
+      const t0 = Math.max(0, tm.tickOf(Math.max(0, now - 0.2))), t1 = tm.tickOf(now + win);
+      for (let tk = Math.floor(t0 / RES) * RES; tk <= t1; tk += RES) {
+        const y = yOf(tm.tOf(tk)); if (y < topY || y > H) continue;
+        const meas = tm.isBar.has(tk);
+        g.strokeStyle = meas ? 'rgba(236,232,246,0.38)' : 'rgba(236,232,246,0.12)';
+        g.lineWidth = (meas ? 2 : 1) * dpr;
+        g.beginPath(); g.moveTo(xOf(0, y), y); g.lineTo(xOf(1, y), y); g.stroke();
+      }
+      // sections
+      g.font = `600 ${12 * dpr}px Figtree, system-ui, sans-serif`; g.textAlign = 'right'; g.textBaseline = 'middle';
+      for (const s of song.sections) {
+        const y = yOf(tm.tOf(s.tick)); if (y < topY + 8 || y > strikeY) continue;
+        g.fillStyle = 'rgba(236,232,246,0.75)'; g.fillText(s.name, xOf(0, y) - 10 * dpr, y);
+      }
+      // tempo changes
+      g.textAlign = 'left';
+      for (let i = 0; i < tm.tempos.length; i++) {
+        const e = tm.tempos[i]; if (e.tick <= RES) continue;
+        const y = yOf(tm.tOf(e.tick)); if (y < topY + 8 || y > strikeY) continue;
+        g.fillStyle = 'rgba(63,169,255,0.9)'; g.fillText(`${Math.round(e.bpm)} BPM`, xOf(1, y) + 10 * dpr, y);
+      }
+      g.textAlign = 'right';
+      // notes
+      const lo = lowerBound(viewTimes, now - 0.15), hi = lowerBound(viewTimes, now + win + 0.05);
+      const laneU = (lane) => (lane + 0.5) / lanesN;
+      // sustains first
+      for (let i = lo; i < hi; i++) {
+        const n = viewNotes[i]; if (!n.len) continue;
+        const ya = Math.min(strikeY, yOf(viewTimes[i])), yb = Math.max(topY, yOf(tm.tOf(n.tick + n.len)));
+        if (ya <= yb) continue;
+        for (const f of n.frets) {
+          if (f < 0) { g.strokeStyle = inSp(n.tick) ? '#8fe9ff' : '#b46cff'; g.lineWidth = 7 * dpr * sc(ya); g.lineCap = 'round'; g.beginPath(); g.moveTo(xOf(0.5, ya), ya); g.lineTo(xOf(0.5, yb), yb); g.stroke(); continue; }
+          g.strokeStyle = inSp(n.tick) ? '#8fe9ff' : LANE_COLORS[f];
+          g.lineWidth = 7 * dpr * sc(ya); g.lineCap = 'round';
+          g.beginPath(); g.moveTo(xOf(laneU(f), ya), ya); g.lineTo(xOf(laneU(f), yb), yb); g.stroke();
+        }
+      }
+      for (let i = hi - 1; i >= lo; i--) {
+        const n = viewNotes[i];
+        const y = yOf(viewTimes[i]);
+        if (y > H + 20 || y < topY - 10) continue;
+        const s = sc(y), sp = inSp(n.tick);
+        const alpha = y > strikeY ? Math.max(0, 1 - (y - strikeY) / (H * 0.08)) : 1;
+        g.globalAlpha = alpha;
+        if (isDrums) {
+          for (const f of n.frets) {
+            if (f === 0) {
+              g.fillStyle = sp ? '#8fe9ff' : '#ff8a2a';
+              const h = 5 * dpr * s; g.fillRect(xOf(0.02, y), y - h / 2, bw * s * 0.96, h);
+              continue;
+            }
+            const lane = f - 1, cymbal = n.cym && n.cym.includes(64 + f);
+            gem(g, xOf(laneU(lane), y), y, bw / lanesN * s, sp ? '#8fe9ff' : DRUM_COLORS[lane], cymbal ? 'cym' : 'pad');
+          }
+        } else {
+          const kind = n.type === 'tap' ? 'tap' : n.type === 'hopo' ? 'hopo' : 'strum';
+          if (n.frets[0] === -1) {
+            // open note: a bar across the whole highway
+            const hh = 7 * dpr * s; g.fillStyle = sp ? '#8fe9ff' : '#b46cff';
+            roundRect(g, xOf(0.04, y), y - hh / 2, bw * s * 0.92, hh, hh / 2); g.fill();
+            if (kind !== 'strum') { g.fillStyle = '#ffffff'; g.fillRect(xOf(0.45, y), y - hh * 0.2, bw * s * 0.1, hh * 0.4); }
+          } else for (const f of n.frets) gem(g, xOf(laneU(f), y), y, bw / lanesN * s, sp ? '#8fe9ff' : LANE_COLORS[f], kind);
+        }
+        g.globalAlpha = 1;
+        if (st.sel && st.sel.tick === n.tick && st.sel.inst === st.view.inst && st.sel.diff === st.view.diff) {
+          g.strokeStyle = '#ffffff'; g.lineWidth = 2 * dpr; g.setLineDash([4 * dpr, 3 * dpr]);
+          const hh = 18 * dpr * s; g.strokeRect(xOf(0, y) - 4 * dpr, y - hh / 2, bw * s + 8 * dpr, hh); g.setLineDash([]);
+        }
+      }
+      // strike line targets
+      const lit = new Set();
+      for (let i = lowerBound(viewTimes, now - 0.09); i < viewTimes.length && viewTimes[i] <= now + 0.005; i++) for (const f of viewNotes[i].frets) lit.add(f);
+      hw.classList.toggle('editing', !playing && !!song);
+      for (let l = 0; l < lanesN; l++) {
+        const x = xOf(laneU(l), strikeY), r = (bw / lanesN) * 0.34;
+        const col = isDrums ? DRUM_COLORS[l] : LANE_COLORS[l];
+        const on = isDrums ? lit.has(l + 1) : lit.has(l);
+        g.lineWidth = 3 * dpr; g.strokeStyle = col;
+        g.fillStyle = on ? col : 'rgba(18,16,25,0.85)';
+        g.beginPath(); g.ellipse(x, strikeY, r, r * 0.42, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+      }
+      if (isDrums && lit.has(0)) { g.fillStyle = 'rgba(255,138,42,0.6)'; g.fillRect(xOf(0, strikeY), strikeY + 14 * dpr, bw, 4 * dpr); }
+    }
+    g.strokeStyle = 'rgba(236,232,246,0.55)'; g.lineWidth = 2 * dpr;
+    g.beginPath(); g.moveTo(xOf(0, strikeY), strikeY); g.lineTo(xOf(1, strikeY), strikeY); g.stroke();
+    // clock
+    if (st.buf) $('clock').textContent = `${fmtTime(Math.max(0, now))} / ${fmtTime(st.buf.duration)}`;
+  }
+  function gem(g, x, y, laneW, color, kind) {
+    const w = laneW * 0.72, h = laneW * 0.3;
+    g.save();
+    if (kind === 'cym') {
+      g.fillStyle = color; g.beginPath();
+      g.moveTo(x - w / 2, y + h * 0.15); g.quadraticCurveTo(x, y - h * 1.2, x + w / 2, y + h * 0.15);
+      g.quadraticCurveTo(x, y + h * 0.5, x - w / 2, y + h * 0.15); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.55)'; g.beginPath(); g.ellipse(x, y - h * 0.25, w * 0.12, h * 0.16, 0, 0, Math.PI * 2); g.fill();
+    } else if (kind === 'pad') {
+      g.fillStyle = color; roundRect(g, x - w / 2, y - h / 2, w, h, h * 0.35); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.35)'; roundRect(g, x - w * 0.36, y - h * 0.38, w * 0.72, h * 0.22, h * 0.1); g.fill();
+    } else if (kind === 'tap') {
+      const ww = w * 0.8, hh = h * 0.8;
+      g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.ellipse(x, y + hh * 0.18, ww / 2, hh / 2, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(18,16,25,0.9)'; g.beginPath(); g.ellipse(x, y, ww / 2, hh / 2, 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = color; g.lineWidth = Math.max(2, hh * 0.22); g.beginPath(); g.ellipse(x, y, ww / 2 - g.lineWidth / 2, hh / 2 - g.lineWidth / 2, 0, 0, Math.PI * 2); g.stroke();
+      g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(x, y, ww * 0.12, hh * 0.12, 0, 0, Math.PI * 2); g.fill();
+    } else {
+      const ww = kind === 'hopo' ? w * 0.8 : w, hh = kind === 'hopo' ? h * 0.8 : h;
+      g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.ellipse(x, y + hh * 0.18, ww / 2, hh / 2, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = color; g.beginPath(); g.ellipse(x, y, ww / 2, hh / 2, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = kind === 'hopo' ? '#ffffff' : 'rgba(18,16,25,0.85)';
+      g.beginPath(); g.ellipse(x, y, ww * 0.26, hh * 0.26, 0, 0, Math.PI * 2); g.fill();
+      if (kind !== 'hopo') { g.fillStyle = 'rgba(255,255,255,0.8)'; g.beginPath(); g.ellipse(x, y, ww * 0.13, hh * 0.13, 0, 0, Math.PI * 2); g.fill(); }
+    }
+    g.restore();
+  }
+  function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+
+  /* ---------- overview strip ---------- */
+  function drawOverview() {
+    fit(ov);
+    const W = ov.width, H = ov.height, g = og;
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = '#1a1724'; g.fillRect(0, 0, W, H);
+    if (!st.song || !st.buf) return;
+    const dur = st.buf.duration, tm = st.song.tm;
+    const xs = (t) => (t / dur) * W;
+    const secs = st.song.sections;
+    g.font = `600 ${11 * dpr}px Figtree, system-ui, sans-serif`; g.textBaseline = 'top'; g.textAlign = 'left';
+    secs.forEach((s, i) => {
+      const a = xs(tm.tOf(s.tick)), b = i + 1 < secs.length ? xs(tm.tOf(secs[i + 1].tick)) : W;
+      g.fillStyle = i % 2 ? '#1f1b2b' : '#25203a'; g.fillRect(a, 0, b - a, H);
+      g.fillStyle = 'rgba(155,148,178,0.9)';
+      if (b - a > 40 * dpr) g.fillText(s.name, a + 6 * dpr, 5 * dpr);
+    });
+    const bins = Math.max(1, Math.floor(W / (4 * dpr)));
+    const counts = new Array(bins).fill(0);
+    for (const t of viewTimes) { const b = Math.min(bins - 1, Math.floor((t / dur) * bins)); counts[b]++; }
+    const mx = Math.max(1, ...counts);
+    const color = st.view.inst === 'drums' ? '#ff4d5a' : st.view.inst === 'bass' ? '#3fa9ff' : '#ffd23f';
+    g.fillStyle = color; g.globalAlpha = 0.8;
+    const base = H - 4 * dpr, top = 22 * dpr;
+    for (let b = 0; b < bins; b++) { if (!counts[b]) continue; const h = (counts[b] / mx) * (base - top); g.fillRect((b / bins) * W + dpr, base - h, Math.max(1, W / bins - 2 * dpr), h); }
+    g.globalAlpha = 1;
+    for (const s of viewSp) { const a = xs(tm.tOf(s.tick)), b = xs(tm.tOf(s.tick + s.len)); g.fillStyle = '#8fe9ff'; g.fillRect(a, H - 3 * dpr, Math.max(2, b - a), 3 * dpr); }
+    const tps = tm.tempos.filter((e) => e.tick >= RES);
+    if (st.song.tempoMode === 'changing' && tps.length > 1) {
+      const lo = Math.min(...tps.map((e) => e.bpm)), hi = Math.max(...tps.map((e) => e.bpm));
+      const yT = (b) => (hi - lo < 0.5 ? (top + base) / 2 : base - 4 * dpr - ((b - lo) / (hi - lo)) * (base - top - 8 * dpr));
+      g.strokeStyle = 'rgba(63,169,255,0.95)'; g.lineWidth = 1.5 * dpr; g.beginPath();
+      tps.forEach((e, i) => {
+        const x0 = xs(tm.tOf(e.tick)), x1 = i + 1 < tps.length ? xs(tm.tOf(tps[i + 1].tick)) : W;
+        if (i === 0) g.moveTo(x0, yT(e.bpm)); else g.lineTo(x0, yT(e.bpm));
+        g.lineTo(x1, yT(e.bpm));
+      });
+      g.stroke();
+    }
+  }
+  function drawPlayhead() {
+    if (!st.buf) return;
+    drawOverview();
+    const x = (Math.max(0, pos()) / st.buf.duration) * ov.width;
+    og.fillStyle = '#ece8f6'; og.fillRect(x - dpr, 0, 2 * dpr, ov.height);
+  }
+
+  let lastOv = 0;
+  function frame(ts) {
+    drawHighway();
+    if (ts - lastOv > 100) { drawPlayhead(); lastOv = ts; }
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- genre presets ----------
+     Each preset holds what charts in that genre tend to look like (measured on 351 tagged charts):
+     how busy, how many chords, how long the sustains, plus taps, opens, fewer HOPOs and busier drums. */
+  const presetSel = $('preset');
+  for (const [k, g] of Object.entries(C.GENRES)) { const o = document.createElement('option'); o.value = k; o.textContent = g.label; presetSel.append(o); }
+  function applyPreset(quiet) {
+    let key = st.preset;
+    if (key === 'auto') key = C.genreBucket($('f-genre').value) || null;
+    const g = key && key !== 'none' ? C.GENRES[key] : null;
+    if (g) {
+      Object.assign(st.opts, { density: g.density, chords: g.chords, sustains: g.sustains, lowerDiffs: g.lowerDiffs ?? 50, taps: !!g.taps, opens: !!g.opens, hopoFewer: !!g.hopoFewer, drumBusy: g.drumBusy || 0 });
+    } else if (st.presetUsed) {
+      Object.assign(st.opts, { density: STYLE_DEFAULTS.density, chords: STYLE_DEFAULTS.chords, sustains: STYLE_DEFAULTS.sustains, lowerDiffs: 50, hopoFewer: false, drumBusy: 0 });
+    }
+    st.presetUsed = g ? key : null;
+    const tag = $('f-genre').value.trim();
+    $('presetHint').textContent = st.preset === 'auto'
+      ? (g ? `Using ${g.label} settings because the genre tag says “${tag}”. Move any slider to fine-tune.` : tag ? `No preset matches the genre “${tag}”, so the sliders are left as they are.` : 'No genre tag yet. Type one under Song info or pick a preset.')
+      : g ? `Using ${g.label} settings. Move any slider to fine-tune.` : 'Sliders are yours; no genre preset is applied.';
+    syncChips();
+    if (!quiet) { regenSoon(); savePrefs(); }
+  }
+  presetSel.addEventListener('change', (e) => { st.preset = e.target.value; applyPreset(); });
+  $('f-genre').addEventListener('change', () => { if (st.preset === 'auto') applyPreset(); });
+  function renderMeter() {
+    const b = st.opts.beatsPerBar || 0;
+    document.querySelectorAll('#bpb button').forEach((x) => x.setAttribute('aria-pressed', String(+x.dataset.b === b)));
+    const m = st.song && st.song.meter;
+    $('bpbHint').textContent = !b
+      ? (m ? `Auto picked ${m.beats} beats per bar. ` : '') + 'Pick a number if the bar lines land in the wrong place.'
+      : `Every bar is ${b} beats. Auto would pick ${m ? m.auto : 'by listening'}.`;
+  }
+  $('bpb').addEventListener('click', (e) => {
+    const x = e.target.closest('button'); if (!x) return;
+    const b = +x.dataset.b; if (b === (st.opts.beatsPerBar || 0)) return;
+    clearEdits('Your note edits were cleared because the bar lines changed.');
+    st.opts.beatsPerBar = b; st.opts.clusterSeeds = {}; regen();
+  });
+
+  /* ---------- wiring ---------- */
+  function syncChips() {
+    document.querySelectorAll('#instChips .chip').forEach((b) => b.setAttribute('aria-pressed', String(!!st.opts.instruments[b.dataset.inst])));
+    document.querySelectorAll('#diffChips .chip').forEach((b) => b.setAttribute('aria-pressed', String(!!st.opts.diffs[+b.dataset.diff])));
+    for (const k of STYLE_KEYS) $(k).value = st.opts[k];
+    presetSel.value = st.preset;
+    $('seedLbl').textContent = st.opts.seed ? `Variation ${st.opts.seed + 1}` : '';
+    $('opens').checked = !!st.opts.opens; $('taps').checked = !!st.opts.taps;
+    $('speed').value = st.speed; $('ticks').checked = st.ticks;
+  }
+  $('instChips').addEventListener('click', (e) => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    st.opts.instruments[b.dataset.inst] = !st.opts.instruments[b.dataset.inst];
+    if (st.opts.instruments[b.dataset.inst]) st.view.inst = b.dataset.inst;
+    syncChips(); regenSoon(); savePrefs();
+  });
+  $('diffChips').addEventListener('click', (e) => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    const d = +b.dataset.diff; st.opts.diffs[d] = !st.opts.diffs[d];
+    if (st.opts.diffs[d]) st.view.diff = d;
+    syncChips(); regenSoon(); savePrefs();
+  });
+  $('viewInst').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return; st.view.inst = b.dataset.inst; refreshView(); });
+  $('viewDiff').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; st.view.diff = +b.dataset.diff; refreshView(); });
+  for (const k of STYLE_KEYS) {
+    $(k).addEventListener('input', (e) => { st.opts[k] = +e.target.value; regenSoon(); });
+    $(k).addEventListener('change', savePrefs);
+  }
+  $('shuffle').addEventListener('click', () => { st.opts.seed = (st.opts.seed || 0) + 1; syncChips(); regenSoon(); });
+  $('shuffleSec').addEventListener('click', () => {
+    if (!st.song) return;
+    const tm = st.song.tm, secs = st.song.sections, now = pos();
+    let i = 0; for (let k = 0; k < secs.length; k++) if (tm.tOf(secs[k].tick) <= now + 0.01) i = k;
+    const a = secs[i].tick, b = i + 1 < secs.length ? secs[i + 1].tick : tm.endTick + 1;
+    const ids = new Set(st.song.plan.map.filter((p) => p.start >= a && p.start < b).map((p) => p.g));
+    if (!ids.size) { status('Nothing to shuffle in this section.'); return; }
+    for (const g of ids) st.opts.clusterSeeds[g] = (st.opts.clusterSeeds[g] || 0) + 1;
+    regen();
+    const others = st.song.plan.map.filter((p) => ids.has(p.g) && (p.start < a || p.start >= b)).length;
+    status(`Shuffled ${secs[i].name}.` + (others ? ' The same parts elsewhere in the song changed with it, so repeats still match.' : ''), 'ok');
+  });
+  for (const k of ['opens', 'taps']) $(k).addEventListener('change', (e) => { st.opts[k] = e.target.checked; regenSoon(); savePrefs(); });
+  $('useStems').addEventListener('change', (e) => { st.useStems = e.target.checked; renderStems(); regenSoon(); savePrefs(); });
+  $('undoEdit').addEventListener('click', undoEdit);
+  $('clearEdits').addEventListener('click', () => { clearEdits(); regen(); status('Edits cleared.'); });
+  hw.addEventListener('click', hwPick);
+  $('styleReset').addEventListener('click', () => { Object.assign(st.opts, STYLE_DEFAULTS, { seed: 0, clusterSeeds: {} }); st.preset = 'auto'; applyPreset(); });
+  $('speed').addEventListener('input', (e) => { st.speed = +e.target.value; savePrefs(); });
+  $('ticks').addEventListener('change', (e) => { st.ticks = e.target.checked; schedUntil = pos(); savePrefs(); });
+  function setBpm(v) {
+    if (!st.F || !(v >= 40 && v <= 300)) { renderTempo(); return; }
+    clearEdits('Your note edits were cleared because the timing changed.');
+    st.T = C.detectTempo(st.F, { bpm: Math.round(v * 1000) / 1000 });
+    if (st.opts.tempoMode === 'auto') { st.opts.tempoMode = 'steady'; savePrefs(); } // a typed tempo means one fixed tempo
+    regen(); setSongCard();
+  }
+  $('bpm').addEventListener('change', (e) => setBpm(parseFloat(e.target.value)));
+  const scaleTempo = (f) => {
+    if (!st.T) return;
+    if (effectiveMode() === 'changing') { clearEdits('Your note edits were cleared because the timing changed.'); st.opts.tempoScale = Math.max(0.25, Math.min(4, st.opts.tempoScale * f)); regen(); setSongCard(); }
+    else setBpm(st.T.bpm * f);
+  };
+  $('half').addEventListener('click', () => scaleTempo(0.5));
+  $('dbl').addEventListener('click', () => scaleTempo(2));
+  $('autoBpm').addEventListener('click', () => { if (!st.autoT) return; clearEdits('Your note edits were cleared because the timing changed.'); st.T = st.autoT; st.opts.tempoScale = 1; regen(); setSongCard(); });
+  $('tempoMode').addEventListener('click', async (e) => {
+    const b = e.target.closest('button'); if (!b || st.busy || b.dataset.mode === st.opts.tempoMode) return;
+    st.opts.tempoMode = b.dataset.mode; st.opts.tempoScale = 1; savePrefs(); clearEdits('Your note edits were cleared because the timing changed.');
+    renderTempo();
+    try { await ensureVarBeats(); } catch (err) { console.error(err); done(); status("Couldn't follow the tempo in this song.", 'err'); }
+    regen(); if (st.info) setSongCard();
+  });
+  const setNudge = (v) => { clearEdits('Your note edits were cleared because the timing changed.'); st.opts.nudgeMs = Math.max(-500, Math.min(500, Math.round(v || 0))); $('nudge').value = st.opts.nudgeMs; regenSoon(); };
+  $('nudge').addEventListener('change', (e) => setNudge(+e.target.value));
+  $('nudgeMinus').addEventListener('click', () => setNudge(st.opts.nudgeMs - 10));
+  $('nudgePlus').addEventListener('click', () => setNudge(st.opts.nudgeMs + 10));
+  ['f-title', 'f-artist'].forEach((id) => $(id).addEventListener('input', () => st.info && setSongCard()));
+  $('f-charter').addEventListener('change', savePrefs);
+  $('play').addEventListener('click', () => (playing ? pause() : play()));
+  $('export').addEventListener('click', exportZip);
+  $('pick').addEventListener('click', () => $('file').click());
+  $('pickFolder').addEventListener('click', () => $('folder').click());
+  $('file').addEventListener('change', (e) => { const fs = e.target.files; if (fs && fs.length) loadFiles(fs); e.target.value = ''; });
+  $('folder').addEventListener('change', (e) => { const fs = e.target.files; if (fs && fs.length) loadFiles(fs); e.target.value = ''; });
+  ov.addEventListener('click', (e) => { if (!st.buf) return; const r = ov.getBoundingClientRect(); seek(((e.clientX - r.left) / r.width) * st.buf.duration); });
+  hw.addEventListener('wheel', (e) => { if (!st.buf || playing) return; e.preventDefault(); seek(offset - e.deltaY * 0.004 * st.speed); }, { passive: false });
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest('input, select, textarea')) return;
+    if (editKey(e)) { e.preventDefault(); return; }
+    if (e.code === 'Space') { e.preventDefault(); playing ? pause() : play(); }
+    else if (e.code === 'ArrowLeft' && st.buf) seek(pos() - 5);
+    else if (e.code === 'ArrowRight' && st.buf) seek(pos() + 5);
+  });
+  let dragDepth = 0;
+  document.addEventListener('dragenter', (e) => { if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) { dragDepth++; document.body.classList.add('dropping'); } });
+  document.addEventListener('dragleave', () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) document.body.classList.remove('dropping'); });
+  document.addEventListener('dragover', (e) => e.preventDefault());
+  document.addEventListener('drop', (e) => {
+    e.preventDefault(); dragDepth = 0; document.body.classList.remove('dropping');
+    const items = e.dataTransfer && e.dataTransfer.items ? Array.from(e.dataTransfer.items) : [];
+    const entries = items.map((it) => (it.webkitGetAsEntry ? it.webkitGetAsEntry() : null)).filter(Boolean);
+    if (entries.some((en) => en.isDirectory)) {
+      // a dropped folder: read the files inside it (one level, which is how song folders are laid out)
+      const out = [];
+      const readDir = (dir) => new Promise((res) => { const r = dir.createReader(); const all = []; const next = () => r.readEntries((es) => { if (!es.length) return res(all); all.push(...es); next(); }, () => res(all)); next(); });
+      const toFile = (en) => new Promise((res) => en.file(res, () => res(null)));
+      (async () => {
+        for (const en of entries) {
+          if (en.isDirectory) { for (const c of await readDir(en)) if (c.isFile) { const f = await toFile(c); if (f) out.push(f); } }
+          else { const f = await toFile(en); if (f) out.push(f); }
+        }
+        loadFiles(out);
+      })();
+      return;
+    }
+    const fs = e.dataTransfer && e.dataTransfer.files; if (fs && fs.length) loadFiles(fs);
+  });
+  window.addEventListener('resize', () => drawOverview());
+
+  loadPrefs(); syncChips(); applyPreset(true); initDesktop(); renderEditBar();
+  st.view.diff = [1, 3, 2, 0].find((d) => st.opts.diffs[d]) ?? 1;
+  st.view.inst = ['guitar', 'bass', 'drums'].find((i) => st.opts.instruments[i]) || 'guitar';
+  renderStats();
+  requestAnimationFrame(frame);
+  busy('Building demo loop', 0.01, 'Drop your own song any time');
+  makeDemo().then(() => status('This is a demo loop. Choose a song to chart your own.')).catch((e) => { console.error(e); done(); status('Choose a song to get started.'); });
+})();
+</script>

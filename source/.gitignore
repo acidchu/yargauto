@@ -1,0 +1,4 @@
+dist/
+desktop/dist/
+desktop/app/index.html
+desktop/rsrc_windows_amd64.syso
