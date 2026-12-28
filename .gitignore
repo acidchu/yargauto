@@ -1,0 +1,16 @@
+# environments and caches
+.venv/
+__pycache__/
+.idea/
+
+# local to one computer: access code, saved folder and sign-in secret
+access-code.txt
+settings.json
+
+# downloaded songs
+navidrome-downloader/downloads/
+*.part
+
+# older builds of the desktop app
+documents-autochart/
+documents-yarg-auto-charter/

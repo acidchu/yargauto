@@ -1,0 +1,11 @@
+numpy
+librosa
+soundfile
+mido
+mutagen
+# stem separation and pitch detection (large). On Windows, install torch and
+# torchaudio first from https://download.pytorch.org/whl/cpu
+torch
+torchaudio
+demucs
+torchcrepe

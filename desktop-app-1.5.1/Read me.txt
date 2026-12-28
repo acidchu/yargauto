@@ -1,0 +1,48 @@
+YARG Auto Charter 1.5.1
+=======================
+
+Double-click "YARG Auto Charter.exe" to start. No install needed; it works offline.
+
+First launch
+- Windows may show "Windows protected your PC" because the program isn't code-signed.
+  Click "More info", then "Run anyway".
+- It needs the Microsoft Edge WebView2 Runtime. Windows 11 and up-to-date Windows 10 already
+  have it; if not, the program offers to open the download page.
+
+Using it
+1. Choose a song (or drag one onto the window). For better bass and drum charts, choose a
+   song folder with separate parts instead (guitar.ogg, bass.ogg or rhythm.ogg, drums.ogg,
+   song.ogg...): each instrument is then charted from its own part, and every part is saved
+   with the chart so YARG can play them separately.
+   Only have one file? If Demucs is installed (see below), click "Split into parts" after
+   loading it and the app pulls out guitar, bass, drums, keys and vocals for you.
+2. Pick instruments, difficulties and the tempo mode, and check the chart with the preview.
+   Use the Style panel to shape the chart: density, how strongly repeated parts reuse the
+   same pattern, hand movement, chords and sustains. "Shuffle fret patterns" tries a
+   different fret layout with the same rhythm; "Shuffle this section only" does that for the
+   section at the playhead. Open notes (bass) and tap notes (fast guitar runs) are optional.
+   "Genre preset" sets those sliders the way charts in that genre usually are (Rock, Metal,
+   Punk, Pop, Electronic, Hip-hop, Funk); on Auto it follows the song's genre tag.
+   "Easy, Medium and Hard" thins or fills the lower difficulties without changing Expert.
+   The Electronic preset sets it lower, so Medium sits between the old Easy and Medium.
+   "Beats per bar" is normally Auto, which tells 3-beat bars from 4-beat bars; pick a number
+   if the bar lines land in the wrong place.
+   Charts follow Rock Band rules: no green+blue style stretches on Medium, no chords on Easy,
+   sustains stop before the next note. Drums get fills before each section for star power.
+   Sections are named Intro/Verse/Chorus/Bridge/Outro from how the song repeats.
+   To fix notes by hand, pause and click a note (or an empty lane to add one); keys 1-5
+   toggle frets or drum pads, O open, T tap, C cymbal, S sustain, Del removes, Ctrl+Z undoes.
+   Edits survive style changes but are cleared if you change the tempo or offset.
+3. Click "Save to YARG songs folder". The first time, pick the folder YARG scans for songs.
+4. In YARG, open Settings and scan for songs.
+
+Splitting songs with Demucs (optional)
+- Demucs is a free program that separates a song into instruments. The app doesn't include
+  it (it needs Python and about 2 GB of downloads), but uses it when it's installed.
+- Install Python 3.10 or newer from python.org, then in a Command Prompt run:
+      pip install demucs
+  Restart YARG Auto Charter and the "Split into parts" button appears under the song.
+- Splitting takes a few minutes per song on a normal computer (faster with an Nvidia card).
+  The first split also downloads the separation model.
+
+Settings are stored in %LOCALAPPDATA%\YARG Auto Charter.
